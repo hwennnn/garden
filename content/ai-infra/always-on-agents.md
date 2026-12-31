@@ -52,7 +52,20 @@ Two more habits help. Act ahead: start a likely task in the background (reproduc
 
 For running many tasks at once behind one agent, see [[router-worker-agents|Router and Worker Agents]]. For agents that also set their own goals' tasks and schedules, see [[persistent-agents|Persistent Agents]].
 
+## Shared inbox/outbox and tiered file memory
+
+A lightweight local or single-user always-on agent does not need a distributed message broker to unify interactive chat and scheduled background jobs. A single **SQLite inbox/outbox table** shared by chat adapters (terminal, messaging apps) and cron schedulers gives both paths one ordered queue and prevents concurrent writes from racing.
+
+Pair that queue with a three-file memory layout so the prompt stays small:
+
+- **`instructions.md` (procedural memory):** how the agent should act and which tools to prefer.
+- **`notes/<topic>.md` (semantic memory):** durable topic knowledge loaded on demand rather than stuffed into every turn.
+- **`index.md` (retrieval map):** a short table of contents pointing to each note file.
+
+A nightly consolidation job (sometimes called a "dreaming" pass) reviews the day's transcripts, merges duplicate facts into `notes/<topic>.md`, updates `index.md`, and prunes stale entries (see [[session-vs-memory|Session vs Memory]]).
+
 ## Sources
 
 - [Lecture on how always-on agents work](https://x.com/vikingmute/status/2108905080040923341)
 - [Exploring super-agent design](https://x.com/DeepSeekHarness/status/2116857257245987236)
+- [Converting a coding harness into an always-on agent with SQLite inbox/outbox and tiered file memory (@0xzdev)](https://x.com/0xzdev/status/2132859366814740500)
