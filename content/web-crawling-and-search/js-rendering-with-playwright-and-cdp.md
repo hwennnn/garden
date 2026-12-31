@@ -7,7 +7,7 @@ date: 2026-12-24
 
 Many modern websites are **SPAs** (single-page applications): the server sends an almost empty HTML shell, and JavaScript fills in the real text after the page loads. A **JS-rendering crawler** runs a **headless browser** (a real browser like Chromium running without a visible window) only for those dynamic pages, using [Playwright](https://playwright.dev/docs/network) or the [Chrome DevTools Protocol (CDP)](https://github.com/ChromeDevTools/devtools-protocol/) to wait for data and read the rendered **DOM** (the live HTML document tree).
 
-**Concrete example.** Fetching `https://app.example.com/jobs` with plain `curl` might return only `<div id="root"></div><script src="app.js"></script>`. Running it through a headless browser executes `app.js`, waits for the job cards to appear, blocks unnecessary images and fonts to save bandwidth, and extracts the final text. For scaling and isolating large browser pools for cloud agents, see [[system-design/headless-browser-fleets|Headless Browser Fleets]].
+**Concrete example.** Fetching `https://app.example.com/jobs` with plain `curl` might return only `<div id="root"></div><script src="app.js"></script>`. Running it through a headless browser executes `app.js`, waits for the job cards to appear, blocks unnecessary images and fonts to save bandwidth, and extracts the final text. For scaling and isolating large browser pools for cloud agents, see [[system-design/headless-browser-fleets|Headless Browser Fleets]], and for how autonomous agents perceive pages and verify clicks, see [[ai-infra/browser-agents|Browser Agents]].
 
 ## Detecting dynamic content before opening a browser
 

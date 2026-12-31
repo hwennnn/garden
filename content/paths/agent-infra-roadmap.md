@@ -47,6 +47,7 @@ flowchart LR
 
 **What to learn:** Keeping tool calls safe, loading MCP tools without blowing the context window, and capping spend before a run starts.
 
+- [ ] [[ai-infra/tool-engineering|Tool Engineering]]: schema design, deferred tool discovery, output shaping, and actionable error feedback
 - [ ] [[ai-infra/tool-publishing|Tool Publishing]]: OpenAPI bindings, code execution with MCP, and call-time permission checks
 - [ ] [[security/mcp-authorization|MCP Authorization]]: OAuth and scoped tokens for tool servers
 - [ ] [[ai-infra/agent-guardrails|Agent Guardrails]]: allow/ask/deny policies, pre-edit checkpoints, and human approvals
@@ -88,6 +89,7 @@ flowchart LR
 - [ ] [[ai-infra/temporal-agent-workflows|Temporal Agent Workflows]]: durable loops, activities, and approval signals
 - [ ] [[ai-infra/multi-tenant-agent-runtime|Multi-tenant Agent Runtime]]: admission control, sandbox-as-a-tool, and fairness
 - [ ] [[ai-infra/agent-terminals|Terminals for Coding Agents]]: separating core agent processes from UI surfaces
+- [ ] [[ai-infra/browser-agents|Browser Agents]]: DOM pruning, accessibility trees, visual grounding, and action verification
 - [ ] [[ai-infra/phone-agents|Phone Agents on Android]]: driving non-CLI device surfaces safely
 - [ ] [[ai-infra/agent-infrastructure-gotchas|Agent Infrastructure Gotchas]]: the twelve runtime failures that show up first
 
