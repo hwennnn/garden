@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Different types of Databases | Garden archive</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/index.css"><style>main{max-width:46rem;margin:auto;padding:2rem 1rem}img,svg{max-width:100%}pre,table{overflow:auto}table{display:block}.clipboard-button,.role-img,.katex-mathml{display:none}</style></head><body><main><a href="/">Garden</a> / <a href="/archive/">Earlier notes</a><h1>Different types of Databases</h1><p><a href="/databases/database-types">Read the newer guide on this topic →</a></p><article><p>This section will cover different types of <strong>databases</strong> and will incorporate some take-away from this <a href="https://youtube.com/watch?v=IUUpxfa1SSw" class="external">YouTube video<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</p>
+<h2 id="relational-databases-rdb">Relational Databases (RDB)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#relational-databases-rdb" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Tables with rigid schemas, ACID transactions and the declarative power of SQL. Oracle, Microsoft SQL Server, MySQL and PostgreSQL still run the bulk of the world’s transactional workloads.</p>
+<h3 id="pros">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Mature, battle-tested ACID guarantees – transactions, constraints, backups all “just work”.</li>
+<li>SQL remains the most expressive and portable query language.</li>
+<li>Huge ecosystem: ORMs, BI tools, cloud services, battle-hardened DBAs.</li>
+<li>Absorb new paradigms quickly: JSONB columns (PostgreSQL 9.4+) killed much of the MongoDB argument; the pgvector extension and Postgres 16’s native indexing give first-class vector search in the same engine</li>
+</ul>
+<h3 id="cons--cautionary-notes">Cons / Cautionary notes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cons--cautionary-notes" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Vertical scaling is still easier than horizontal sharding.</li>
+<li>You pay an up-front schema tax (changes require migrations).</li>
+<li>Write-heavy, schemaless or time-series data can need careful tuning.</li>
+</ul>
+<h2 id="key-value-stores-kvs">Key-Value Stores (KVS)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#key-value-stores-kvs" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span></span></span></span> lookup tables: give me key → get value. Redis, Memcached, Dynamo, FoundationDB (in its raw layer).</p>
+<h3 id="pros-1">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Blazing performance, especially in-memory.</li>
+<li>Linear, almost trivial horizontal scaling.</li>
+<li>Perfect for caches, session stores, idempotency tokens, rate-limit counters.</li>
+</ul>
+<h3 id="cons">Cons<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cons" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>No secondary indexes, joins or ad-hoc queries – you <em>must</em> know the key.</li>
+<li>Data modelling beyond “cache” gets messy fast.</li>
+<li>Persistence and recovery semantics vary; careless use leads to subtle data loss.</li>
+</ul>
+<h3 id="take-away-from-the-field-lesson">Take-away from the field lesson<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#take-away-from-the-field-lesson" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The guy from the video once used Redis as the main database for an IoT project, thinking its simplicity was a benefit, especially for SD card-based devices with limited write cycles. But the project quickly ran into issues:</p>
+<ul>
+<li>Complex state management became messy with Redis’s data structures.</li>
+<li>Unreliable power/network meant lots of corner cases, and Redis wasn’t great at data persistence or recovery.</li>
+<li>Bugs emerged that would’ve been easily avoidable with a proper SQL database.</li>
+</ul>
+<p><strong>Lesson:</strong> Never use KVS for anything beyond caching.</p>
+<h2 id="mapreduce--hadoop">MapReduce / Hadoop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#mapreduce--hadoop" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src="../Assets/MapReduce.png" alt="Word count. Map — tea  1, tea  1. Group — tea  [1, 1]. Reduce — tea  2. Two occurrences become one count for the same word."></p>
+<p>A distributed computing paradigm, not a traditional database, used for processing large volumes of data in parallel across clusters.</p>
+<h3 id="pros-2">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros-2" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Handles massive datasets well.</li>
+<li>Fault-tolerant, distributed by design.</li>
+<li>Suited for batch analytics on unstructured data.</li>
+</ul>
+<h3 id="cons-1">Cons<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cons-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Complex data modeling (requires understanding partitioning).</li>
+<li>Limited query capabilities compared to SQL. Writing even simple aggregations used to mean hundreds of lines of Java.</li>
+<li>Eventual consistency in many systems.</li>
+<li>Latency measured in minutes or hours – unsuitable for interactive workloads.</li>
+<li>Spark, Flink and serverless query engines (BigQuery, Snowflake) displaced the DIY MapReduce stack; many shops have decommissioned Hadoop clusters .</li>
+</ul>
+<h3 id="take-away-from-the-field-lesson-1">Take-away from the field lesson<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#take-away-from-the-field-lesson-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Even Google dropped MapReduce internally while the rest of us were still learning Hive.  Once SQL-on-Hadoop (Hive, Presto) arrived, people realised they only ever wanted the <em>SQL</em> layer anyway.</p>
+<h2 id="wide-column-stores-bigtable-family--cassandra-hbase-scylladb">Wide-Column Stores (Bigtable family – Cassandra, HBase, ScyllaDB)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#wide-column-stores-bigtable-family--cassandra-hbase-scylladb" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src="../Assets/Wide-Column-Stores.png" alt="Wide-column records. Key — 42. Profile — Name, city. Activity — Last visit. A row key locates values grouped into column families."></p>
+<p>In a <strong>relational database</strong>, every row in a table has exactly the same columns — even if some are NULL, the schema is fixed.</p>
+<p>But in a <strong>wide-column store</strong> (like Apache Cassandra, HBase, or ScyllaDB), <strong>each row can have a different set of columns</strong>. Think of it like:</p>
+<pre><code>Row 1 → { user_id: 1, email: &quot;reader@example.com&quot;, phone: &quot;1234&quot; }
+Row 2 → { user_id: 2, address: &quot;xyz street&quot; }  ← no email, no phone
+Row 3 → { user_id: 3, email: &quot;reader@example.com&quot;, login_count: 5 }
+</code></pre>
+<p>Each row can <strong>omit fields</strong> that don’t apply to it — and this is <strong>by design</strong>, not an error.</p>
+<p>It’s excellent for massive write throughput and time-series–like data.</p>
+<h3 id="pros-3">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros-3" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Write-optimised, eventually consistent, masterless clustering.</li>
+<li>Unlimited “wide” columns let you model semi-structured or time-series data without joins.</li>
+<li>Cassandra 5.0’s new Storage-Attached Indexes (SAI) finally give flexible secondary indexing.</li>
+</ul>
+<h3 id="cons-2">Cons<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cons-2" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Data modelling is <em>query-first</em> – get it wrong and you rewrite tables.</li>
+<li>Secondary-indexing, ad-hoc queries and aggregations remain weaker than SQL.</li>
+<li>Harder operational learning-curve (tuning compaction, partition keys, repair).</li>
+</ul>
+<h3 id="take-away-from-the-field-lesson-2">Take-away from the field lesson<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#take-away-from-the-field-lesson-2" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The guy’s team used a wide-column DB (likely Cassandra) for scraped web data; the schema-on-write freedom produced a table with thousands of semi-random column names that nobody could remember.  Business folded two years later.  Flexibility without discipline hurts maintainability.</p>
+<h2 id="document-databases-mongodb-couchbase-firebase-firestore">Document Databases (MongoDB, Couchbase, Firebase Firestore)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#document-databases-mongodb-couchbase-firebase-firestore" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Stores data as JSON or BSON documents. A common NoSQL type used in modern web applications.</p>
+<h3 id="pros-4">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros-4" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Flexible schema (good for iterative development).</li>
+<li>Natural fit for object-oriented programming.</li>
+<li>Good for hierarchical or nested data.</li>
+</ul>
+<p><strong>Cons</strong>:</p>
+<ul>
+<li>Absence of schema ≠ absence of structure – sooner or later you need rules, migrations and multi-document joins.</li>
+<li>Schema flexibility can lead to data inconsistencies.</li>
+<li>Performance can degrade if not indexed well.</li>
+<li>Heavy write lock-contention and index bloat if you treat it like an RDB.</li>
+</ul>
+<h3 id="take-away-from-the-field-lesson-3">Take-away from the field lesson<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#take-away-from-the-field-lesson-3" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>MongoDB’s “NoSQL will replace SQL” marketing convinced many execs, but production incidents (data loss, inconsistency) sobered them.  Once Postgres/MySQL gained high-performance JSON, much of Mongo’s edge vanished.</p>
+<h2 id="vector-database-pinecone-weaviate-qdrant-milvus">Vector Database (Pinecone, Weaviate, Qdrant, Milvus)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#vector-database-pinecone-weaviate-qdrant-milvus" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Designed for similarity search across high-dimensional vectors—commonly used in AI/ML, recommendation engines, and semantic search.</p>
+<h3 id="pros-5">Pros<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#pros-5" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Optimized for nearest-neighbor search.</li>
+<li>Essential for AI applications (e.g., embeddings from LLMs).</li>
+<li>Can integrate with traditional metadata filtering.</li>
+</ul>
+<h3 id="cons-3">Cons<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cons-3" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li>Niche use case (not for general data storage), vector similarity is rarely your <em>only</em> query.</li>
+<li>Newer ecosystem; still maturing.</li>
+<li>Difficult to scale and manage if not purpose-built.</li>
+</ul>
+<h3 id="take-away-from-the-field-lesson-4">Take-away from the field lesson<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#take-away-from-the-field-lesson-4" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The guy tried to build an e-commerce search that also needed inventory rules, pricing tiers and geo-filters; juggling a vector DB for embeddings plus relational filters elsewhere became “code from hell.”  A single engine that can mix embeddings and standard predicates in one query is far simpler—which is exactly where RDBs are heading.</p>
+<h2 id="resources">Resources<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#resources" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><a href="https://youtube.com/watch?v=IUUpxfa1SSw" class="external">https://youtube.com/watch?v=IUUpxfa1SSw<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul></article></main></body></html>

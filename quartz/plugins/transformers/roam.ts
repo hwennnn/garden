@@ -1,8 +1,9 @@
-import { Html, Link, Paragraph, Parent, Root, Text } from "mdast"
-import { ReplaceFunction, findAndReplace as mdastFindReplace } from "mdast-util-find-and-replace"
-import { PluggableList } from "unified"
-import { BuildVisitor, visit } from "unist-util-visit"
 import { QuartzTransformerPlugin } from "../types"
+import { PluggableList } from "unified"
+import { visit } from "unist-util-visit"
+import { ReplaceFunction, findAndReplace as mdastFindReplace } from "mdast-util-find-and-replace"
+import { Root, Html, Paragraph, Text, Link, Parent } from "mdast"
+import { BuildVisitor } from "unist-util-visit"
 
 export interface Options {
   orComponent: boolean

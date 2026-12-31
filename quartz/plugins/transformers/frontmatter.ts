@@ -1,11 +1,11 @@
 import matter from "gray-matter"
-import yaml from "js-yaml"
 import remarkFrontmatter from "remark-frontmatter"
-import toml from "toml"
-import { i18n } from "../../i18n"
-import { FilePath, FullSlug, getFileExtension, slugifyFilePath, slugTag } from "../../util/path"
 import { QuartzTransformerPlugin } from "../types"
+import yaml from "js-yaml"
+import toml from "toml"
+import { FilePath, FullSlug, getFileExtension, slugifyFilePath, slugTag } from "../../util/path"
 import { QuartzPluginData } from "../vfile"
+import { i18n } from "../../i18n"
 
 export interface Options {
   delimiters: string | [string, string]
@@ -151,6 +151,7 @@ declare module "vfile" {
         cssclasses: string[]
         socialImage: string
         comments: boolean | string
+        status: "draft" | "approved" | "needs-changes" | string
       }>
   }
 }

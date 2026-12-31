@@ -156,7 +156,23 @@ document.addEventListener("nav", async () => {
 
   const textMapping: WeakMap<HTMLElement, string> = new WeakMap()
   for (const node of nodes) {
-    textMapping.set(node, node.innerText)
+    // Prefer the original diagram source kept in data-clipboard. After a diagram
+    // has rendered, the element's text is the SVG's labels, and a second "nav"
+    // event (common during SPA navigation) would otherwise feed those labels
+    // back to Mermaid and produce "Syntax error in text".
+    let source = node.innerText
+    const clipboard = node.getAttribute("data-clipboard")
+    if (clipboard) {
+      try {
+        const parsed = JSON.parse(clipboard)
+        if (typeof parsed === "string" && parsed.trim().length > 0) {
+          source = parsed
+        }
+      } catch {
+        // fall back to the element's text
+      }
+    }
+    textMapping.set(node, source)
   }
 
   async function renderMermaid() {

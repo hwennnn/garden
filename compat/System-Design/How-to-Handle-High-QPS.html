@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to Handle High QPS | Garden archive</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/index.css"><style>main{max-width:46rem;margin:auto;padding:2rem 1rem}img,svg{max-width:100%}pre,table{overflow:auto}table{display:block}.clipboard-button,.role-img,.katex-mathml{display:none}</style></head><body><main><a href="/">Garden</a> / <a href="/archive/">Earlier notes</a><h1>How to Handle High QPS</h1><article><h1 id="backend-optimization">Backend optimization<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#backend-optimization" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li><strong>Load Balancing</strong>: Nginx/Envoy, DNS Round Robin</li>
+<li><strong>Caching</strong>: CDN (Akamai, Cloudflare), Redis/Memcached</li>
+<li><strong>DB optimization</strong>: Connection pooling, Query tuning, Read replicas, Sharding</li>
+<li><strong>Async processing</strong>: Message queues (Kafka, RabbitMQ), background workers</li>
+<li><strong>Horizontal scaling</strong>: Add more servers, stateless service design</li>
+<li><strong>Rate limiting</strong>: To prevent abuse, e.g. token bucket/leaky bucket</li>
+<li><strong>Circuit Breakers &amp; Failover</strong>: Prevent cascading failures (Hystrix, Sentinel)</li>
+</ul>
+<h1 id="frontend-optimization">Frontend optimization<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#frontend-optimization" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li><strong>HTTP/2 multiplexing</strong></li>
+<li><strong>Preloading resources</strong></li>
+</ul>
+<h1 id="architecture-design">Architecture Design<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#architecture-design" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li><strong>Microservices</strong>: Independent scaling</li>
+<li><strong>Event-driven design</strong>: Reduce synchronous operations</li>
+<li><strong>Database Partitioning</strong>: To spread load</li>
+<li><strong>Auto-scaling (Kubernetes)</strong>: Dynamically spin up/down pods</li>
+</ul>
+<h1 id="infrastructure">Infrastructure<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#infrastructure" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li><strong>Use of cloud providers (AWS/GCP/Azure)</strong> with Auto Scaling Groups, Global Load Balancers</li>
+<li><strong>Service Mesh</strong> (Istio, Linkerd) for better traffic control</li>
+</ul></article></main></body></html>

@@ -1,10 +1,10 @@
-import { styleText } from "util"
+import { PerfTimer } from "../util/perf"
 import { getStaticResourcesFromPlugins } from "../plugins"
 import { ProcessedContent } from "../plugins/vfile"
-import { BuildCtx } from "../util/ctx"
 import { QuartzLogger } from "../util/log"
-import { PerfTimer } from "../util/perf"
 import { trace } from "../util/trace"
+import { BuildCtx } from "../util/ctx"
+import { styleText } from "util"
 
 export async function emitContent(ctx: BuildCtx, content: ProcessedContent[]) {
   const { argv, cfg } = ctx

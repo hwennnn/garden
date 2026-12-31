@@ -1,15 +1,15 @@
 import { promises as fs } from "fs"
-import path from "path"
-import { JSXInternal } from "preact/src/jsx"
-import readingTime from "reading-time"
 import { FontWeight, SatoriOptions } from "satori/wasm"
-import { styleText } from "util"
 import { GlobalConfiguration } from "../cfg"
-import { formatDate, getDate } from "../components/Date"
-import { i18n } from "../i18n"
 import { QuartzPluginData } from "../plugins/vfile"
-import { QUARTZ } from "./path"
+import { JSXInternal } from "preact/src/jsx"
 import { FontSpecification, getFontSpecificationName, ThemeKey } from "./theme"
+import path from "path"
+import { QUARTZ } from "./path"
+import { formatDate, getDate } from "../components/Date"
+import readingTime from "reading-time"
+import { i18n } from "../i18n"
+import { styleText } from "util"
 
 const defaultHeaderWeight = [700]
 const defaultBodyWeight = [400]

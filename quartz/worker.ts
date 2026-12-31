@@ -1,16 +1,16 @@
 import sourceMapSupport from "source-map-support"
+sourceMapSupport.install(options)
 import cfg from "../quartz.config"
-import { MarkdownContent, ProcessedContent } from "./plugins/vfile"
+import { BuildCtx, WorkerSerializableBuildCtx } from "./util/ctx"
+import { FilePath } from "./util/path"
 import {
   createFileParser,
   createHtmlProcessor,
   createMarkdownParser,
   createMdProcessor,
 } from "./processors/parse"
-import { BuildCtx, WorkerSerializableBuildCtx } from "./util/ctx"
-import { FilePath } from "./util/path"
 import { options } from "./util/sourcemap"
-sourceMapSupport.install(options)
+import { MarkdownContent, ProcessedContent } from "./plugins/vfile"
 
 // only called from worker thread
 export async function parseMarkdown(
