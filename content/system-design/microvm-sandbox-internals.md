@@ -38,6 +38,8 @@ A cold boot took about 6.2 seconds. Restoring from a snapshot took about 190 ms.
 
 Flush before you freeze. Run a database checkpoint first, or clones can wake up with half-written database files. Also don't trust a stale health flag after restore: probe the service again (`pg_isready`), because the "ready" value in memory was saved before the pause.
 
+For CoW filesystem comparisons (OverlayFS vs dm-thin vs lazy loading), snapshot restore hazards (RNG, clocks, page faults), and warm pool sizing, see [[sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]].
+
 ## Copy-on-write memory and disks
 
 Ten 1 GiB clones would naively need 10 GiB. Instead every clone maps the same snapshot memory file with `mmap` and `MAP_PRIVATE`. All clones read the same physical pages. When one writes to a page, the kernel copies just that 4 KiB page for it ([[virtual-memory|Virtual Memory]]). In the benchmark, ten 1 GiB clones at rest used 620 MiB of host RAM. Twenty clones on a 6 GiB host failed under memory pressure.
