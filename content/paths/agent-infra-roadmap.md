@@ -47,12 +47,15 @@ flowchart LR
 
 **What to learn:** Keeping tool calls safe, loading MCP tools without blowing the context window, and capping spend before a run starts.
 
+- [ ] [[ai-infra/tool-engineering|Tool Engineering]]: schema design, deferred tool discovery, output shaping, and actionable error feedback
 - [ ] [[ai-infra/tool-publishing|Tool Publishing]]: OpenAPI bindings, code execution with MCP, and call-time permission checks
 - [ ] [[security/mcp-authorization|MCP Authorization]]: OAuth and scoped tokens for tool servers
 - [ ] [[ai-infra/agent-guardrails|Agent Guardrails]]: allow/ask/deny policies, pre-edit checkpoints, and human approvals
 - [ ] [[ai-infra/prompt-injection|Prompt Injection]]: defending against instructions hidden in tool output
 - [ ] [[ai-infra/agent-budgets|Agent Budgets]]: reserve-then-settle cost and token caps
 - [ ] [[ai-infra/usage-metering|Usage Metering]]: counting every event once for billing and quotas
+- [ ] [[ai-infra/agent-tracing-architecture|Agent Tracing Architecture]]: event-sourced spans, execution journal vs trace, and ClickHouse + content-addressed S3 blobs
+- [ ] [[ai-infra/agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]]: idempotent ingestion, tail sampling, cost attribution, and trace replay
 
 **Exercise:** Add a permission policy table (`allow`, `checkpoint`, `ask`, `deny`), a pre-edit file snapshot, and a reserve-then-settle budget guard to your Stage 1 harness.
 
@@ -88,7 +91,9 @@ flowchart LR
 - [ ] [[ai-infra/long-lived-agent-architecture|Long-Lived Agent Architecture]]: durable mailboxes, crash delivery states, item-task-dispatch verification, and reconciliation loops
 - [ ] [[ai-infra/temporal-agent-workflows|Temporal Agent Workflows]]: durable loops, activities, and approval signals
 - [ ] [[ai-infra/multi-tenant-agent-runtime|Multi-tenant Agent Runtime]]: admission control, sandbox-as-a-tool, and fairness
+- [ ] [[system-design/sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]]: CoW filesystems, restore hazards, warm pool sizing, and session hibernation
 - [ ] [[ai-infra/agent-terminals|Terminals for Coding Agents]]: separating core agent processes from UI surfaces
+- [ ] [[ai-infra/browser-agents|Browser Agents]]: DOM pruning, accessibility trees, visual grounding, and action verification
 - [ ] [[ai-infra/phone-agents|Phone Agents on Android]]: driving non-CLI device surfaces safely
 - [ ] [[ai-infra/agent-infrastructure-gotchas|Agent Infrastructure Gotchas]]: the twelve runtime failures that show up first
 

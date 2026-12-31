@@ -51,7 +51,7 @@ The same rules (retries are normal, duplicates must be harmless) apply to infras
 
 - [[async-jobs|Async Jobs]]: accept long work with a 202 response and run it at least once under leases.
 - [[cache-stampede-and-degradation|Cache Stampede and Degradation]]: stop one hot cache key from overwhelming the backend.
-- [[untrusted-code-sandbox|Untrusted Code Sandbox]]: run untrusted code in fresh microVMs. [[microvm-sandbox-internals|How MicroVM Sandboxes Work]] covers the Linux pieces behind them, and [[sandbox-runtime-comparison|Sandbox Runtime Comparison]] compares containers, gVisor, Kata Containers, and Firecracker. [[network-first-agent-sandboxing|Network-First Agent Sandboxing]] covers default-deny L4/L7 egress filtering, credential swapping, and why filesystem-only sandboxes leak.
+- [[untrusted-code-sandbox|Untrusted Code Sandbox]]: run untrusted code in fresh microVMs. [[microvm-sandbox-internals|How MicroVM Sandboxes Work]] covers the Linux pieces behind them, and [[sandbox-runtime-comparison|Sandbox Runtime Comparison]] compares containers, gVisor, Kata Containers, and Firecracker. [[network-first-agent-sandboxing|Network-First Agent Sandboxing]] covers default-deny L4/L7 egress filtering, credential swapping, and why filesystem-only sandboxes leak. [[sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]] covers CoW filesystems, snapshot restore hazards, warm pool sizing, and hibernation.
 - [[headless-browser-fleets|Headless Browser Fleets]]: scale Playwright and Chromium workers with warm pools, non-root isolation, and deterministic rendering.
 - [[code-search|Code Search]]: search code across many repositories, with results tied to one commit and permissions checked at query time.
 

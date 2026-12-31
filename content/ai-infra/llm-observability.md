@@ -15,6 +15,8 @@ flowchart LR
   Tool --> Outcome[outcome]
 ```
 
+For the full event-sourced storage and ingestion architecture—events vs spans, Postgres vs ClickHouse + S3 content-addressed blobs, tail sampling, and debugging browser runs—see [[agent-tracing-architecture|Agent Tracing Architecture]] and [[agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]].
+
 ## One trace
 
 Give the task one id when it is accepted, and hang every stage from it: retrieval, each model call, each tool call, a repair, and the terminal outcome. Child spans may add timings and counts. They do not rewrite the id, the policy version, or the budget that was reserved. A retry is another span, not an edit of the first attempt.

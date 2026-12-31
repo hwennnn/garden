@@ -44,6 +44,15 @@ Judges fail in predictable ways. Each has a cheap mitigation.
 - **Self-preference.** The judge favours answers in its own model family's style. Use a judge from a different family than the system under test.
 - **Judge identity.** Swapping the judge model can change which system wins. Record the judge model and version with every result.
 
+## Pointwise rubrics vs pairwise comparison
+
+Model-based graders come in two shapes:
+
+- **Pointwise (binary pass/fail rubric):** grades one output against explicit criteria. Best for CI gates and tracking absolute failure rates over time.
+- **Pairwise (A vs B):** shows two outputs side by side and asks which is better. Easier for models to calibrate on subtle quality differences, but always **swap A/B order** on a second pass to cancel position bias, and avoid using the same model family to judge its own outputs when comparing against a rival (self-preference bias).
+
+When you know a binary judge's true positive rate (`TPR`) and true negative rate (`TNR`) on a held-out human-labeled test set, correct the raw observed pass rate `p_obs` using the **Rogan-Gladen estimator** (`p_true = (p_obs + TNR - 1) / (TPR + TNR - 1)`) so judge error does not masquerade as model improvement.
+
 ## Test on labels you didn't tune on
 
 Get labels from one domain expert, then split them:

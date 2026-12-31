@@ -19,6 +19,8 @@ flowchart LR
   B1 --> Art[(Object store artifacts)]
 ```
 
+For how the agent itself perceives and acts inside each tab (DOM pruning, accessibility trees, visual grounding, and action verification), see [[ai-infra/browser-agents|Browser Agents]].
+
 ## Why self-hosted Playwright hits a wall
 
 A headless browser still parses HTML, runs JavaScript, decodes images, and lays out pages. Each Chromium instance consumes hundreds of megabytes of RAM and multiple CPU threads. When workers launch browsers on the same host as the agent loop, memory pressure slows every concurrent job and triggers out-of-memory kills ([Running Playwright at scale](https://www.getsolari.com/blog/how-to-run-playwright-at-scale-in-the-cloud-solari)).
