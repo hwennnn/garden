@@ -8,14 +8,15 @@ const PageTitle: QuartzComponent = ({ fileData, cfg, displayClass }: QuartzCompo
   const baseDir = pathToRoot(fileData.slug!)
   return (
     <h2 class={classNames(displayClass, "page-title")}>
-      <a href={baseDir}><img src={baseDir + "/static/sprout.svg"} width="32" height="32" alt="" />{title}</a>
+      <a href={baseDir} style={{ display: "inline-flex", alignItems: "center", gap: ".32em" }}>
+        <img src={baseDir + "/static/sprout.svg"} width="32" height="32" alt="" style={{ margin: 0 }} />
+        {title}
+      </a>
     </h2>
   )
 }
 
 PageTitle.css = `
-.page-title a { display: inline-flex; align-items: center; gap: .32em; }
-.page-title img { margin: 0; }
 .page-title {
   font-size: 1.75rem;
   margin: 0;
