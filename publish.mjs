@@ -70,6 +70,25 @@ execFileSync(process.execPath, ["quartz/bootstrap-cli.mjs", "build", "--concurre
   stdio: "inherit",
   env: { ...process.env, TZ: "UTC" },
 })
+
+// Version Quartz's stylesheet after all emitters finish, before copying archived pages.
+const cssVersion = createHash("sha256")
+  .update(fs.readFileSync("public/index.css"))
+  .digest("hex")
+  .slice(0, 16)
+for (const file of fs.readdirSync("public", { recursive: true })) {
+  if (!file.endsWith(".html")) continue
+  const path = "public/" + file
+  const html = fs.readFileSync(path, "utf8")
+  const versioned = html.replace(
+    /<link href="(?:\/|(?:\.\.?\/)*)index\.css(?=" rel="stylesheet")/,
+    "$&?v=" + cssVersion,
+  )
+  if (html === versioned && html.includes('http-equiv="refresh"')) continue
+  assert(html !== versioned, "Missing Quartz stylesheet in " + file)
+  fs.writeFileSync(path, versioned)
+}
+
 for (const name of Object.keys(files).filter((n) => n.startsWith("compat/"))) {
   const dest = "public/" + name.slice(7)
   assert(!fs.existsSync(dest), "Archive collision: " + dest)
