@@ -25,6 +25,7 @@
 **/.DS_Store
 !verify.mjs
 !.github/workflows/site.yml
+!.gitattributes
 !.gitignore
 !.node-version
 !.prettierignore
