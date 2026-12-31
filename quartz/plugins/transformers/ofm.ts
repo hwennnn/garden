@@ -1,32 +1,32 @@
-import { Element, Root as HtmlRoot, Literal } from "hast"
+import { QuartzTransformerPlugin } from "../types"
 import {
-  BlockContent,
-  Code,
-  DefinitionContent,
-  Html,
-  Paragraph,
-  PhrasingContent,
   Root,
+  Html,
+  BlockContent,
+  PhrasingContent,
+  DefinitionContent,
+  Paragraph,
+  Code,
 } from "mdast"
+import { Element, Literal, Root as HtmlRoot } from "hast"
 import { ReplaceFunction, findAndReplace as mdastFindReplace } from "mdast-util-find-and-replace"
-import path from "path"
 import rehypeRaw from "rehype-raw"
 import { SKIP, visit } from "unist-util-visit"
+import path from "path"
 import { splitAnchor } from "../../util/path"
-import { CSSResource, JSResource } from "../../util/resources"
-import { QuartzTransformerPlugin } from "../types"
+import { JSResource, CSSResource } from "../../util/resources"
 // @ts-ignore
 import calloutScript from "../../components/scripts/callout.inline"
 // @ts-ignore
 import checkboxScript from "../../components/scripts/checkbox.inline"
 // @ts-ignore
-import { toHtml } from "hast-util-to-html"
-import { toHast } from "mdast-util-to-hast"
-import { PluggableList } from "unified"
 import mermaidScript from "../../components/scripts/mermaid.inline"
 import mermaidStyle from "../../components/styles/mermaid.inline.scss"
-import { capitalize } from "../../util/lang"
 import { FilePath, pathToRoot, slugTag, slugifyFilePath } from "../../util/path"
+import { toHast } from "mdast-util-to-hast"
+import { toHtml } from "hast-util-to-html"
+import { capitalize } from "../../util/lang"
+import { PluggableList } from "unified"
 
 export interface Options {
   comments: boolean
@@ -488,16 +488,7 @@ export const ObsidianFlavoredMarkdown: QuartzTransformerPlugin<Partial<Options>>
                     {
                       data: { hProperties: { className: ["callout-content"] }, hName: "div" },
                       type: "blockquote",
-                      children: [
-                        {
-                          data: {
-                            hProperties: { className: ["callout-content-inner"] },
-                            hName: "div",
-                          },
-                          type: "blockquote",
-                          children: [...calloutContent],
-                        },
-                      ],
+                      children: [...calloutContent],
                     },
                   ]
                 }

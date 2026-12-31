@@ -1,10 +1,10 @@
 import { i18n } from "../i18n"
-import { CustomOgImagesEmitterName } from "../plugins/emitters/ogImage"
-import { unescapeHTML } from "../util/escape"
 import { FullSlug, getFileExtension, joinSegments, pathToRoot } from "../util/path"
 import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/resources"
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
+import { unescapeHTML } from "../util/escape"
+import { CustomOgImagesEmitterName } from "../plugins/emitters/ogImage"
 export default (() => {
   const Head: QuartzComponent = ({
     cfg,
@@ -15,10 +15,18 @@ export default (() => {
     const titleSuffix = cfg.pageTitleSuffix ?? ""
     const title =
       (fileData.frontmatter?.title ?? i18n(cfg.locale).propertyDefaults.title) + titleSuffix
-    const description =
+    const writtenDescription =
       fileData.frontmatter?.socialDescription ??
       fileData.frontmatter?.description ??
-      unescapeHTML(fileData.description?.trim() ?? i18n(cfg.locale).propertyDefaults.description)
+      (fileData.description?.trim() ? unescapeHTML(fileData.description.trim()) : undefined)
+    const rawTitle = fileData.frontmatter?.title ?? ""
+    const description =
+      writtenDescription ??
+      (rawTitle.startsWith("Tag: ")
+        ? `Pages tagged ${rawTitle.slice("Tag: ".length)}.`
+        : rawTitle === "Tag Index"
+          ? "Topics in this garden."
+          : i18n(cfg.locale).propertyDefaults.description)
 
     const { css, js, additionalHead } = externalResources
 
@@ -29,7 +37,7 @@ export default (() => {
 
     // Url of current page
     const socialUrl =
-      fileData.slug === "404" ? url.toString() : joinSegments(url.toString(), fileData.slug!)
+      fileData.slug === "404" ? url.toString() : new URL(fileData.slug!.replace(/(^|\/)index$/, "$1"), url).href
 
     const usesCustomOgImage = ctx.cfg.plugins.emitters.some(
       (e) => e.name === CustomOgImagesEmitterName,
@@ -39,6 +47,7 @@ export default (() => {
     return (
       <head>
         <title>{title}</title>
+        {fileData.slug !== "404" && <link rel="canonical" href={socialUrl} />}
         <meta charSet="utf-8" />
         {cfg.theme.cdnCaching && cfg.theme.fontOrigin === "googleFonts" && (
           <>
@@ -53,7 +62,7 @@ export default (() => {
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-        <meta name="og:site_name" content={cfg.pageTitle}></meta>
+        <meta name="og:site_name" content="Garden"></meta>
         <meta property="og:title" content={title} />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />

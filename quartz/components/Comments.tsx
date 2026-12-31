@@ -1,5 +1,5 @@
-import { classNames } from "../util/lang"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
+import { classNames } from "../util/lang"
 // @ts-ignore
 import script from "./scripts/comments.inline"
 

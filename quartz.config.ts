@@ -8,19 +8,16 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "Houman's Digital Garden 🌱",
-    pageTitleSuffix: " | Houman's Digital Garden 🌱",
+    pageTitle: "Garden",
+    pageTitleSuffix: " | Garden",
     enableSPA: true,
     enablePopovers: true,
-    analytics: {
-      provider: "umami",
-      host: "https://us.umami.is",
-      websiteId: "7fea19b7-0e2c-403e-a116-6229e5acf290",
-    },
+    analytics: null,
     locale: "en-US",
-    baseUrl: "notes.hwendev.com",
-    ignorePatterns: ["private", ".obsidian"],
-    defaultDateType: "modified",
+    // Public hostname only (no scheme). Sitemap, RSS, and canonical URLs use it.
+    baseUrl: "garden.hwendev.com",
+    ignorePatterns: ["sources", "drafts", "private", "templates", ".obsidian", "inbox"],
+    defaultDateType: "created",
     theme: {
       fontOrigin: "googleFonts",
       cdnCaching: true,
@@ -59,7 +56,7 @@ const config: QuartzConfig = {
     transformers: [
       Plugin.FrontMatter(),
       Plugin.CreatedModifiedDate({
-        priority: ["frontmatter", "filesystem"],
+        priority: ["frontmatter"],
       }),
       Plugin.SyntaxHighlighting({
         theme: {
@@ -88,11 +85,10 @@ const config: QuartzConfig = {
       }),
       Plugin.Assets(),
       Plugin.Static(),
-      Plugin.NotFoundPage(),
       Plugin.Favicon(),
       Plugin.NotFoundPage(),
       // Comment out CustomOgImages to speed up build time
-      // Plugin.CustomOgImages(),
+      Plugin.CustomOgImages(),
     ],
   },
 }

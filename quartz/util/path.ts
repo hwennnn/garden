@@ -237,12 +237,38 @@ export function transformLink(src: FullSlug, target: string, opts: TransformOpti
     let [targetCanonical, targetAnchor] = splitAnchor(canonicalSlug)
 
     if (opts.strategy === "shortest") {
+      const fileNameOf = (slug: FullSlug) => slug.split("/").at(-1)
       // if the file name is unique, then it's just the filename
-      const matchingFileNames = opts.allSlugs.filter((slug) => {
-        const parts = slug.split("/")
-        const fileName = parts.at(-1)
-        return targetCanonical === fileName
-      })
+      const exactFileNames = opts.allSlugs.filter((slug) => fileNameOf(slug) === targetCanonical)
+
+      // Title wikilinks keep their capitals (`[[Memory Management]]`) while
+      // content slugs are lowercase. Fold case only when nothing matched exactly,
+      // and if an alias and a real note both match, prefer the note.
+      let matchingFileNames = exactFileNames
+      if (matchingFileNames.length === 0) {
+        const folded = targetCanonical.toLowerCase()
+        matchingFileNames = opts.allSlugs.filter(
+          (slug) => fileNameOf(slug)?.toLowerCase() === folded,
+        )
+        if (matchingFileNames.length > 1) {
+          const nested = matchingFileNames.filter((slug) => slug.includes("/"))
+          if (nested.length === 1) matchingFileNames = nested
+        }
+      }
+
+      if (matchingFileNames.length === 0) {
+        const folded = targetCanonical.toLowerCase()
+        const plain = (slug: FullSlug) => simplifySlug(slug).replace(/\/$/, "")
+        const bySimple = opts.allSlugs.filter((slug) => plain(slug).toLowerCase() === folded)
+        if (bySimple.length === 1) matchingFileNames = bySimple
+        if (matchingFileNames.length === 0) {
+          const byTail = opts.allSlugs.filter((slug) => {
+            const tail = plain(slug).split("/").at(-1)
+            return tail?.toLowerCase() === folded
+          })
+          if (byTail.length === 1) matchingFileNames = byTail
+        }
+      }
 
       // only match, just use it
       if (matchingFileNames.length === 1) {

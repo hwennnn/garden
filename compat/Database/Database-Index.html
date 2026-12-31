@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Index | Garden archive</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/index.css"><style>main{max-width:46rem;margin:auto;padding:2rem 1rem}img,svg{max-width:100%}pre,table{overflow:auto}table{display:block}.clipboard-button,.role-img,.katex-mathml{display:none}</style></head><body><main><a href="/">Garden</a> / <a href="/archive/">Earlier notes</a><h1>Database Index</h1><article><h2 id="what-is-database-index">What is Database Index?<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-is-database-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>A <strong>database index</strong> is a data structure that improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space to maintain the index data structure.</p>
+<h2 id="primary-index">Primary Index<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#primary-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>Definition</strong>:</p>
+<ul>
+<li>A primary index is automatically created when a table has a primary key.</li>
+<li>It is typically a clustered index, meaning the actual row data is physically stored in the order of the primary key.</li>
+</ul>
+<p><strong>Characteristics</strong>:</p>
+<ul>
+<li><strong>Unique</strong>: Enforces uniqueness.</li>
+<li><strong>Sorted</strong>: Data is stored in sorted order of the primary key.</li>
+<li><strong>Efficient</strong> for range and point queries on the primary key.</li>
+</ul>
+<p><strong>Example:</strong></p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sql" data-theme="github-light github-dark"><code data-language="sql" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">CREATE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> TABLE</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> users</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> (</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">INT</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> PRIMARY KEY</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">  name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> VARCHAR</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">100</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">),</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  age </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">INT</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">);</span></span></code></pre></figure>
+<p>Here, <code>id</code> is the <strong>primary index</strong>, and the table’s data is clustered/sorted by id.</p>
+<h2 id="sparse-index">Sparse Index<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#sparse-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>￼￼￼￼<img src="../Assets/Sparse-Index.png" alt="Sparse index. Key 10 — 10  21  36. Key 40 — 40  55  61. Key 70 — 70  85  99. Each index entry points to the first key of a sorted page."></p>
+<p><strong>Definition</strong>:</p>
+<ul>
+<li>A <strong>sparse index</strong> only holds entries for some of the data blocks, not every record.</li>
+<li>Often points to the first record of each block.</li>
+</ul>
+<p><strong>How It Works:</strong></p>
+<p>If we have data like:</p>
+<ul>
+<li>Block 1: id 1, 2, 3</li>
+<li>Block 2: id 4, 5, 6</li>
+<li>Block 3: id 7, 8, 9</li>
+</ul>
+<p>Then the index would look like:</p>
+<pre><code>Index: [1 → Block1, 4 → Block2, 7 → Block3]
+</code></pre>
+<p><strong>Searching for id = 8:</strong></p>
+<ul>
+<li>Find the <strong>closest index entry <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">≤</span></span></span></span> 8</strong>, which is 7.</li>
+<li>Go to Block 3 and <strong>scan within the block</strong> to find 8.</li>
+</ul>
+<p><strong>Pros:</strong></p>
+<ul>
+<li><strong>Smaller index size</strong>, less memory.</li>
+<li>Suitable when data is accessed block-wise or in ranges.</li>
+</ul>
+<p><strong>Cons:</strong></p>
+<ul>
+<li><strong>Not good for random access</strong> to single records, as scanning within a block is needed</li>
+</ul>
+<h2 id="clustered-index">Clustered Index<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#clustered-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src="../Assets/Clustered-Index.png" alt="Clustered index. A — A1   A2. B — B1   B2. C — C1   C2. Rows with the same key are stored together."></p>
+<p><strong>Definition:</strong></p>
+<ul>
+<li>A <strong>clustered index determines the physical order</strong> of data in storage.</li>
+<li>Each table can have <strong>only one</strong> clustered index.</li>
+<li>In many DBMS like InnoDB (MySQL), the <strong>primary key</strong> is the clustered index by default.</li>
+</ul>
+<p><strong>Characteristics:</strong></p>
+<ul>
+<li>The index contains the <strong>actual row data</strong> (not just a pointer).</li>
+<li><strong>Range queries</strong> are fast due to sorted physical layout.</li>
+</ul>
+<p><strong>Comparison with Sparse Index:</strong></p>
+<ul>
+<li><strong>Clustered indexing</strong> means <strong>data</strong> is stored with the <strong>index</strong>.</li>
+<li><strong>Sparse indexing</strong> means index points <strong>to the data blocks</strong>, and data is stored separately.</li>
+<li>Clustered index may <strong>look like a sparse index</strong>, but it’s integrated with the data.</li>
+</ul>
+<h2 id="secondary-index">Secondary Index<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#secondary-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src="../Assets/Secondary-Index.png" alt="Secondary index. Blue — Row 7. Green — Row 2. Red — Row 5. Color order differs from physical row order."></p>
+<p><strong>Definition:</strong></p>
+<ul>
+<li>Any index <strong>not on the primary key</strong> is a <strong>secondary index</strong>.</li>
+<li>It stores the <strong>indexed column</strong> and a <strong>pointer to the primary key</strong>.</li>
+</ul>
+<p><strong>Structure:</strong></p>
+<p>Secondary index on name:</p>
+<pre><code>Index (name → id):
+[Alice → 1, Bob → 2, Carl → 3]
+</code></pre>
+<p>To retrieve full row for <code>name = 'Bob'</code>:</p>
+<ol>
+<li>Use <strong>secondary index</strong> → Get <code>id = 2</code>.</li>
+<li>Use <strong>primary index</strong> to locate full row with <code>id = 2</code>.</li>
+</ol>
+<p>This is called an <strong>index back lookup</strong>.</p>
+<p><strong>Performance:</strong></p>
+<ul>
+<li><strong>Slower than clustered index</strong> because it requires two lookups.</li>
+<li>But <strong>faster than scanning the whole table</strong>.</li>
+<li>Can be optimised using <strong>covering indexes</strong>.</li>
+</ul>
+<h3 id="covering-index">Covering Index<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#covering-index" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sql" data-theme="github-light github-dark"><code data-language="sql" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">CREATE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> INDEX</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> idx_name_age</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> ON</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> users(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, age);</span></span></code></pre></figure>
+<p>Then,</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sql" data-theme="github-light github-dark"><code data-language="sql" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">SELECT</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> age </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">FROM</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> users </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">WHERE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 'Bob'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">;</span></span></code></pre></figure>
+<p>→ Fully answered by index. <strong>No back lookup</strong> needed.</p>
+<h2 id="index-strategy-in-production">Index Strategy in Production<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#index-strategy-in-production" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><img src="../Assets/Composite-Index.png" alt="Composite key order. East, 1 — Row A. East, 2 — Row B. West, 1 — Row C. Sort first by region, then by order number."></p>
+<p><strong>When to Create Indexes:</strong></p>
+<ul>
+<li><strong>Based on traffic patterns</strong>: Analyze slow queries and frequent filters.</li>
+<li>Create indexes on:
+<ul>
+<li><strong>WHERE</strong> conditions</li>
+<li><strong>JOIN</strong> columns</li>
+<li><strong>ORDER BY</strong> fields (if sorting is frequent)</li>
+<li><strong>GROUP BY</strong> fields</li>
+</ul>
+</li>
+<li>Use <strong>composite indexes</strong> when queries use multiple columns together.</li>
+</ul>
+<p><strong>Avoid Over-indexing:</strong></p>
+<ul>
+<li><strong>Every index slows down INSERT/UPDATE/DELETE</strong> (because all indexes must be updated).</li>
+<li>Use only <strong>necessary</strong> indexes.</li>
+<li><strong>Use monitoring tools</strong> (like EXPLAIN in MySQL/Postgres) to check query plans.</li>
+</ul>
+<p><strong>Example:</strong>
+If you have:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sql" data-theme="github-light github-dark"><code data-language="sql" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">SELECT</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> *</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> FROM</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> orders </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">WHERE</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> customer_id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> ? </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">AND</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> status</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 'PAID'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">;</span></span></code></pre></figure>
+<p>Consider:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="sql" data-theme="github-light github-dark"><code data-language="sql" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">CREATE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> INDEX</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> idx_customer_status</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> ON</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> orders(customer_id, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">status</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">);</span></span></code></pre></figure></article></main></body></html>

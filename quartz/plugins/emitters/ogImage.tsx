@@ -5,7 +5,6 @@ import { FullSlug, getFileExtension, isAbsoluteURL, joinSegments, QUARTZ } from 
 import { ImageOptions, SocialImageOptions, defaultImage, getSatoriFonts } from "../../util/og"
 import sharp from "sharp"
 import satori, { SatoriOptions } from "satori"
-import { loadEmoji, getIconCode } from "../../util/emoji"
 import { Readable } from "stream"
 import { write } from "./helpers"
 import { BuildCtx } from "../../util/ctx"
@@ -53,13 +52,6 @@ async function generateSocialImage(
     width,
     height,
     fonts,
-    loadAdditionalAsset: async (languageCode: string, segment: string) => {
-      if (languageCode === "emoji") {
-        return await loadEmoji(getIconCode(segment))
-      }
-
-      return languageCode
-    },
   })
 
   return sharp(Buffer.from(svg)).webp({ quality: 40 })

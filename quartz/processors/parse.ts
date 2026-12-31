@@ -1,19 +1,19 @@
 import esbuild from "esbuild"
-import { Root as HTMLRoot } from "hast"
-import path from "path"
 import remarkParse from "remark-parse"
-import { Root as MDRoot } from "remark-parse/lib"
 import remarkRehype from "remark-rehype"
-import { read } from "to-vfile"
 import { Processor, unified } from "unified"
-import { styleText } from "util"
-import workerpool, { Promise as WorkerPromise } from "workerpool"
+import { Root as MDRoot } from "remark-parse/lib"
+import { Root as HTMLRoot } from "hast"
 import { MarkdownContent, ProcessedContent } from "../plugins/vfile"
-import { BuildCtx, WorkerSerializableBuildCtx } from "../util/ctx"
-import { QuartzLogger } from "../util/log"
-import { FilePath, QUARTZ, slugifyFilePath } from "../util/path"
 import { PerfTimer } from "../util/perf"
+import { read } from "to-vfile"
+import { FilePath, QUARTZ, slugifyFilePath } from "../util/path"
+import path from "path"
+import workerpool, { Promise as WorkerPromise } from "workerpool"
+import { QuartzLogger } from "../util/log"
 import { trace } from "../util/trace"
+import { BuildCtx, WorkerSerializableBuildCtx } from "../util/ctx"
+import { styleText } from "util"
 
 export type QuartzMdProcessor = Processor<MDRoot, MDRoot, MDRoot>
 export type QuartzHtmlProcessor = Processor<undefined, MDRoot, HTMLRoot>
@@ -144,6 +144,7 @@ export function createMarkdownParser(ctx: BuildCtx, mdContent: MarkdownContent[]
 
 const clamp = (num: number, min: number, max: number) =>
   Math.min(Math.max(Math.round(num), min), max)
+
 export async function parseMarkdown(ctx: BuildCtx, fps: FilePath[]): Promise<ProcessedContent[]> {
   const { argv } = ctx
   const perf = new PerfTimer()

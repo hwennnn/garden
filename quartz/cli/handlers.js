@@ -1,36 +1,37 @@
-import { intro, outro, select, text } from "@clack/prompts"
-import { Mutex } from "async-mutex"
-import { execSync, spawnSync } from "child_process"
-import chokidar from "chokidar"
-import { randomUUID } from "crypto"
-import esbuild from "esbuild"
-import { sassPlugin } from "esbuild-sass-plugin"
-import fs, { promises } from "fs"
-import { rm } from "fs/promises"
-import { globby } from "globby"
-import http from "http"
+import { promises } from "fs"
 import path from "path"
-import prettyBytes from "pretty-bytes"
-import serveHandler from "serve-handler"
+import esbuild from "esbuild"
 import { styleText } from "util"
+import { sassPlugin } from "esbuild-sass-plugin"
+import fs from "fs"
+import { intro, outro, select, text } from "@clack/prompts"
+import { rm } from "fs/promises"
+import chokidar from "chokidar"
+import prettyBytes from "pretty-bytes"
+import { execSync, spawnSync } from "child_process"
+import http from "http"
+import serveHandler from "serve-handler"
 import { WebSocketServer } from "ws"
+import { randomUUID } from "crypto"
+import { Mutex } from "async-mutex"
 import { CreateArgv } from "./args.js"
+import { globby } from "globby"
 import {
-  cacheFile,
-  cwd,
-  fp,
-  ORIGIN_NAME,
-  QUARTZ_SOURCE_BRANCH,
-  UPSTREAM_NAME,
-  version,
-} from "./constants.js"
-import {
-  escapePath,
   exitIfCancel,
+  escapePath,
   gitPull,
   popContentFolder,
   stashContentFolder,
 } from "./helpers.js"
+import {
+  UPSTREAM_NAME,
+  QUARTZ_SOURCE_BRANCH,
+  ORIGIN_NAME,
+  version,
+  fp,
+  cacheFile,
+  cwd,
+} from "./constants.js"
 
 /**
  * Resolve content directory path
@@ -342,7 +343,7 @@ export async function handleBuild(argv) {
     clientRefresh()
   }
 
-  let clientRefresh = () => { }
+  let clientRefresh = () => {}
   if (argv.serve) {
     const connections = []
     clientRefresh = () => connections.forEach((conn) => conn.send("rebuild"))
@@ -405,7 +406,7 @@ export async function handleBuild(argv) {
         })
         console.log(
           styleText("yellow", "[302]") +
-          styleText("grey", ` ${argv.baseDir}${req.url} -> ${newFp}`),
+            styleText("grey", ` ${argv.baseDir}${req.url} -> ${newFp}`),
         )
         res.end()
       }
@@ -451,6 +452,7 @@ export async function handleBuild(argv) {
 
       return serve()
     })
+
     server.listen(argv.port)
     const wss = new WebSocketServer({ port: argv.wsPort })
     wss.on("connection", (ws) => connections.push(ws))

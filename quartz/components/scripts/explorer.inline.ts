@@ -1,6 +1,6 @@
-import { ContentDetails } from "../../plugins/emitters/contentIndex"
 import { FileTrieNode } from "../../util/fileTrie"
 import { FullSlug, resolveRelative, simplifySlug } from "../../util/path"
+import { ContentDetails } from "../../plugins/emitters/contentIndex"
 
 type MaybeHTMLElement = HTMLElement | undefined
 
@@ -204,6 +204,9 @@ async function setupExplorer(currentSlug: FullSlug) {
 
     const explorerUl = explorer.querySelector(".explorer-ul")
     if (!explorerUl) continue
+
+    // Replace any previous tree. A second nav handler used to insert another copy.
+    explorerUl.querySelectorAll(":scope > li:not(.overflow-end)").forEach((node) => node.remove())
 
     // Create and insert new content
     const fragment = document.createDocumentFragment()
