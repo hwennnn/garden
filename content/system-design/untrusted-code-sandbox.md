@@ -33,6 +33,8 @@ flowchart LR
 
 Return typed reasons like `timeout`, `memory_limit`, `policy_violation`, and `infrastructure_error`, so users can tell their own failures from platform failures.
 
+For warm pool sizing math, CoW repo snapshots, and idle hibernation, see [[sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]].
+
 ## Capacity
 
 Reserve each job's full quota when you admit it. Don't assume jobs use less.

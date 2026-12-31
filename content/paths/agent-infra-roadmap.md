@@ -54,6 +54,8 @@ flowchart LR
 - [ ] [[ai-infra/prompt-injection|Prompt Injection]]: defending against instructions hidden in tool output
 - [ ] [[ai-infra/agent-budgets|Agent Budgets]]: reserve-then-settle cost and token caps
 - [ ] [[ai-infra/usage-metering|Usage Metering]]: counting every event once for billing and quotas
+- [ ] [[ai-infra/agent-tracing-architecture|Agent Tracing Architecture]]: event-sourced spans, execution journal vs trace, and ClickHouse + content-addressed S3 blobs
+- [ ] [[ai-infra/agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]]: idempotent ingestion, tail sampling, cost attribution, and trace replay
 
 **Exercise:** Add a permission policy table (`allow`, `checkpoint`, `ask`, `deny`), a pre-edit file snapshot, and a reserve-then-settle budget guard to your Stage 1 harness.
 
@@ -88,6 +90,7 @@ flowchart LR
 - [ ] [[ai-infra/durable-runs|Durable Runs]]: leases, fencing, and unknown tool outcomes
 - [ ] [[ai-infra/temporal-agent-workflows|Temporal Agent Workflows]]: durable loops, activities, and approval signals
 - [ ] [[ai-infra/multi-tenant-agent-runtime|Multi-tenant Agent Runtime]]: admission control, sandbox-as-a-tool, and fairness
+- [ ] [[system-design/sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]]: CoW filesystems, restore hazards, warm pool sizing, and session hibernation
 - [ ] [[ai-infra/agent-terminals|Terminals for Coding Agents]]: separating core agent processes from UI surfaces
 - [ ] [[ai-infra/browser-agents|Browser Agents]]: DOM pruning, accessibility trees, visual grounding, and action verification
 - [ ] [[ai-infra/phone-agents|Phone Agents on Android]]: driving non-CLI device surfaces safely

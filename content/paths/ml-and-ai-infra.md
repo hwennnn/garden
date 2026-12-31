@@ -150,6 +150,7 @@ flowchart LR
 - [ ] [[ml-systems/tensor-parallelism|Tensor Parallelism]]: sharding layers across multiple GPUs
 - [ ] [[ml-systems/mixture-of-experts|Mixture of Experts]]: sparse routing and communication bottlenecks
 - [ ] [[ml-systems/production-serving|Production Serving]]: TTFT, TBT, vLLM/SGLang/TensorRT-LLM, and load testing
+- [ ] [[ml-systems/inference-routing-and-latency|Inference Routing, Parallel Generation, and Latency]]: model routing/cascades, speculative decoding, disaggregated prefill/decode, and multi-turn TTFT compounding
 - [ ] [[distributed-systems/feature-and-model-serving|Feature and Model Serving]]: model serving behind a production API
 
 **Hands-on project:** Serve an open-weight model with vLLM or SGLang on a GPU, instrument TTFT, inter-token latency (TBT), and KV-cache utilization in Prometheus/Grafana, and benchmark FP16 vs FP8/INT4 quantization under increasing concurrency.

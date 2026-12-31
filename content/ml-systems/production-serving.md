@@ -41,6 +41,8 @@ A request splits across two processors. The **CPU (host)** holds the HTTP connec
 
 A reply of $K$ tokens normally needs $K$ serial passes, unless **speculative decoding** (a small draft model guessing several tokens that the large model checks in one pass) accepts multiple tokens at once. Always report TTFT, TBT, and throughput together—a server can look fast on one while stalling on another.
 
+At high concurrency, mixing long prefills with streaming decode stalls **TPOT** (time per output token). Systems like DistServe separate prefill and decode onto different GPU pools; see [[inference-routing-and-latency|Inference Routing, Parallel Generation, and Latency]] for disaggregated serving, speculative decoding, and model routing.
+
 ## Admission is a memory decision
 
 Every live request grows its KV cache by one slot per token until it finishes. If memory fragments across requests of different lengths, the GPU runs out of space long before compute is full.
