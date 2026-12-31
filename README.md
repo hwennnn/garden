@@ -1,15 +1,39 @@
 # Garden
 
-A public Quartz site. Node 22 and npm are required.
+I’m still figuring out how to learn alongside AI agents. If my agent fixes a slow query by adding an index, I want to know why it worked. My Garden is a collection of short guides I keep up to date as my agents and I run into new questions.
 
-Run `npm ci --ignore-scripts --no-audit`, `npm run typecheck`, `npm test`, `npm run build` and `node verify.mjs`. The build fetches public font resources for social cards. Serve public/ with the supplied nginx configuration. The container build uses pinned Node and nginx images.
+## 🌱 What's Inside
 
-Only reviewed public Markdown belongs in content/. Keep research, source drops, drafts, credentials and editorial history in a separate private workspace. No draft field or comment is a privacy boundary. Every Git ref and every submitted change here is public. Never stage raw material, even temporarily. The release manifest pins reviewed build inputs. For each reviewed change compare the files and rendered diff, then update only those individual SHA-256 entries in release.json. Check `node publish.mjs --check` before staging. Have a second reviewer check the exact staged list, including any manifest, dependency, CI or runtime changes. Do not automate blanket approval.
+- [Garden](https://garden.hwendev.com/) — Explore my notes or follow a learning path through a topic.
+- [LeetCode Solutions](https://leetcode.hwendev.com/) — Browse my solutions to the problems I’ve worked through.
 
-compat/ preserves previously published paths outside the current article index. Its static pages are excluded from search and feeds. Retain the existing public asset paths and review collisions before replacing a route.
+<details>
+<summary>Running and updating the Garden</summary>
 
-Quartz is MIT licensed. See LICENSE.txt for the original attribution. The site content, third-party illustrations and linked materials retain their respective rights and credits.
+Use Node.js 22 (see [.node-version](.node-version)) and npm 10.9.2 or later. From a clean checkout, run the same checks as [CI](.github/workflows/site.yml).
 
-The manifest covers every regular file except release.json itself. Review its own digest and the Git tree ID independently. Check a clean export before any Git or Docker operation. Keep dependencies, generated output, caches and private originals out of that export. A changed manifest is a new release requiring review.
+```sh
+npm ci --ignore-scripts --no-audit
+npm run typecheck
+npm test
+npm run build
+node verify.mjs
+```
 
-The archive diagrams are original illustrations with text equivalents. The pub/sub article uses a new example and links to AWS documentation. Quartz 4.5.2 retains its MIT notice and footer credit. Browser emoji use system fonts. The embedded upstream emoji artwork is excluded.
+The build fetches fonts for social cards and writes the site to `public/`. [compat/](compat/) keeps older bookmarks working outside the search index and feeds.
+
+Only put reviewed public Markdown in [content/](content/). Never stage drafts or private material, even temporarily.
+
+1. Review the changes and update only the corresponding SHA-256 entries in [release.json](release.json). It pins every tracked file except itself.
+2. Stage the reviewed files and manifest by name. Run `git diff --cached`, then `node publish.mjs --check`. The working files must match the index.
+3. Repeat the checks above on a clean copy of the staged tree. Compare the rendered output and have a second reviewer check the staged changes, manifest digest and Git tree ID before release.
+
+</details>
+
+## License
+
+Quartz is licensed under the [MIT License](LICENSE.txt). Notes, illustrations and linked materials retain their respective rights and credits.
+
+---
+
+_Built with [Quartz](https://quartz.jzhao.xyz/), a fast, batteries-included static-site generator_ 🪴
