@@ -9,7 +9,7 @@ Evaluating a single-turn prompt is easy: feed the same input string, check the o
 
 ## Deterministic replay
 
-**Replay** re-runs an agent (or a new prompt/model version) against a recorded slice of the world so you can compare two versions on the exact same inputs without hitting live external services.
+**Replay** re-runs an agent (or a new prompt/model version) against a recorded slice of the world so you can compare two versions on the exact same inputs without hitting live external services. The recorded prompts can come from [[agent-tracing-architecture|content-addressed trace storage]], while the environment snapshot restores the files.
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ flowchart LR
 Three layers make replay work in practice:
 
 1. **Tool and HTTP cassettes.** Record every external tool call's request and response (like VCR in web testing). During replay, intercept outbound calls and return the recorded payload, matching on normalized arguments.
-2. **Environment snapshots.** For coding or shell agents, pin the exact Git commit, container image, and filesystem state before the run starts so tests run identically every time.
+2. **Environment snapshots.** For coding or shell agents, pin the exact Git commit, container image, and filesystem state before the run starts so tests run identically every time. [[system-design/sandbox-snapshots-and-warm-pools|Copy-on-write snapshots]] make these starting states cheap to clone.
 3. **Controlled clocks and seeds.** Freeze wall-clock timestamps and random seeds when prompts or tool queries depend on "today" or pagination tokens.
 
 ### Where replay breaks

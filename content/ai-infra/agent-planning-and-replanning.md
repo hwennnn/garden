@@ -47,7 +47,7 @@ flowchart TD
 Concrete triggers that justify replanning:
 
 - **Invalidated precondition:** a file, table, or API endpoint does not exist where expected.
-- **Repeated local failure:** the same step fails twice with the same error class, meaning a local retry will not fix a structural problem.
+- **Repeated local failure:** the same step fails twice with the same error class, meaning a local retry will not fix a structural problem. Structured [[tool-engineering|tool errors]] help the agent tell these apart from simple input mistakes.
 - **Budget threshold:** remaining token or wall-clock budget is too small for the original plan, so the planner must switch to a narrower fallback.
 
 ## Error compounding over long horizons
@@ -55,7 +55,7 @@ Concrete triggers that justify replanning:
 If each step in a sequential plan has a 95% chance of succeeding and errors are not caught early, a 20-step plan succeeds only `0.95^20 = 35.8%` of the time. Long-horizon planning works only when you shorten the unverified chain:
 
 - **Verify between steps** with deterministic checks (tests, linters, schema validators) so errors are caught at step 3 instead of compounding through step 20.
-- **Keep control flow deterministic** whenever the task structure is known in advance; put scheduling, retries, and state persistence in ordinary workflow code rather than an LLM planner (see [[deterministic-agent-orchestration|Deterministic Agent Orchestration]]).
+- **Keep control flow deterministic** whenever the task structure is known in advance; put scheduling, retries, and state persistence in ordinary workflow code rather than an LLM planner (see [[deterministic-agent-orchestration|Deterministic Agent Orchestration]]). [[long-lived-agent-architecture|Long-Lived Agent Architecture]] shows how a durable mailbox and reconciliation loop track delegated work across restarts.
 
 > [!important]
 > Treat a plan as a living artifact stored outside the chat history—not prose buried 30 turns back—and cap replanning depth so a stuck agent fails fast instead of looping.

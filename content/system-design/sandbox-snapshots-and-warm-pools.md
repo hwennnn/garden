@@ -17,7 +17,7 @@ Instead of copying a 4 GB root filesystem for every agent run, sandbox platforms
 | **dm-thin / ZFS / Btrfs** | Block or filesystem-level | Milliseconds (O(1) metadata clone) | Copies only dirty 4 KB–64 KB blocks; ideal for Firecracker microVM rootfs clones |
 | **Lazy image loading (FUSE / eStargz)** | User-space or kernel block fetch | Starts before image download finishes | First read of an uncached file pays network RTT; requires local NVMe read cache |
 
-For coding agents, platforms layer **tiered snapshots**: a base OS + toolchain image at the bottom, a periodically rebuilt **repo snapshot** (with `git fetch` and dependencies already compiled) in the middle, and a per-run writable CoW diff on top. Branching a sandbox to try two candidate fixes in parallel becomes a millisecond metadata clone.
+For coding agents, platforms layer **tiered snapshots**: a base OS + toolchain image at the bottom, a periodically rebuilt **repo snapshot** (with `git fetch` and dependencies already compiled) in the middle, and a per-run writable CoW diff on top. Branching a sandbox to try two candidate fixes in parallel becomes a millisecond metadata clone. This gives [[ai-infra/agent-search-and-reflection|tree search]] the reversibility it needs, and lets [[ai-infra/agent-benchmarks-and-replay|evaluation replays]] start from the same files.
 
 ## Snapshot restore hazards
 

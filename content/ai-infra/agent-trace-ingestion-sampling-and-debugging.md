@@ -39,15 +39,15 @@ For long-running agents, keep tail-sampling windows bounded (or sample per-step/
 
 Real agent cost spans more than raw model tokens. Attach `tenant_id`, `user_id`, `workflow_id`, and `feature` to every leaf span so you can attribute:
 
-- **Model spend:** uncached input, cached input (at discounted rate), and output tokens per provider call.
+- **Model spend:** uncached input, cached input (at discounted rate), and output tokens per provider call, which shows where [[ml-systems/inference-routing-and-latency|model routing]] or prefix reuse saves money.
 - **External tool fees:** search API calls, web fetches, or third-party SaaS quotas.
-- **Sandbox compute:** microVM or browser-container CPU/memory seconds.
+- **Sandbox compute:** microVM or browser-container CPU/memory seconds, including time spent holding idle sessions before [[system-design/sandbox-snapshots-and-warm-pools|hibernation]].
 
 Reconcile trace-level cost estimates against monthly provider invoices to catch uninstrumented retries or shadow calls.
 
 ### What to capture for a browser-agent run
 
-Debugging a browser agent requires seeing both infrastructure and perception at every step (aligned with [OTel GenAI Agent Spans](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)):
+Debugging a [[browser-agents|browser agent]] requires seeing both infrastructure and perception at every step (aligned with [OTel GenAI Agent Spans](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)):
 
 1. **Runtime lifecycle:** sandbox allocation, browser startup, and session/cookie restore.
 2. **Perception and context:** screenshot blob hash, DOM or accessibility tree hash, and context construction.
@@ -58,7 +58,7 @@ Debugging a browser agent requires seeing both infrastructure and perception at 
 
 A well-structured trace is also a test case. Because every LLM span records the exact content-addressed prompt block hashes and model response, you can reconstruct the exact prompt of a failed decision and replay it offline against Model A vs Model B.
 
-Single-decision replay (re-running one failing turn with the same prompt) is fast and deterministic. Full-trajectory replay (letting a new model take different actions from step 1) requires simulated or containerized environments so the agent can explore new paths—see [[trace-to-eval-pipeline|Trace-to-Eval Pipeline]] and [[evaluation|Evaluation]].
+Single-decision replay (re-running one failing turn with the same prompt) is fast and deterministic. Full-trajectory replay (letting a new model take different actions from step 1) requires simulated or containerized environments so the agent can explore new paths—see [[agent-benchmarks-and-replay|Agent Benchmarks and Replay]], [[trace-to-eval-pipeline|Trace-to-Eval Pipeline]], and [[evaluation|Evaluation]].
 
 > [!important]
 > Make span ingestion idempotent, use tail sampling so rare failures are never dropped while keeping billing on an unsampled path, and store content-addressed inputs so every production failure can become a replayable eval case.
