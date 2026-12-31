@@ -23,6 +23,8 @@ flowchart LR
 
 Going live means pointing a name like `production` at one fixed binding version. Rolling back means pointing it at the old one.
 
+For designing the model-facing interface—schemas, tool discovery at scale, output shaping, and actionable error feedback—see [[tool-engineering|Tool Engineering]].
+
 ## Reading the spec safely
 
 An OpenAPI file can pull in other files with `$ref`, and those can point anywhere.

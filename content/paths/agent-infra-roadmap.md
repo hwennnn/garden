@@ -47,6 +47,7 @@ flowchart LR
 
 **What to learn:** Keeping tool calls safe, loading MCP tools without blowing the context window, and capping spend before a run starts.
 
+- [ ] [[ai-infra/tool-engineering|Tool Engineering]]: schema design, deferred tool discovery, output shaping, and actionable error feedback
 - [ ] [[ai-infra/tool-publishing|Tool Publishing]]: OpenAPI bindings, code execution with MCP, and call-time permission checks
 - [ ] [[security/mcp-authorization|MCP Authorization]]: OAuth and scoped tokens for tool servers
 - [ ] [[ai-infra/agent-guardrails|Agent Guardrails]]: allow/ask/deny policies, pre-edit checkpoints, and human approvals
