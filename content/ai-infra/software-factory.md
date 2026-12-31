@@ -50,6 +50,25 @@ Teams operating real factories report several consistent patterns:
 - **Agents find and verify work.** One small-fix factory runs testing agents 24/7 to file tickets on edge cases, worker agents to open PRs, and QA agents to verify before merge ([source](https://x.com/tonychang430/status/2118021727405920767)).
 - **Fleet scale and self-improvement.** One ten-person company reported 77,000 substantial changes in 30 days (~108/hour) using a permanent fleet of domain-owning agents spending 30x payroll on tokens ([source](https://x.com/jsnnsa/status/2115623382721126826)). Another running factory reported 43 of its first 332 merged PRs were the factory improving itself ([source](https://x.com/pranshgupta54/status/2117232219886678236)), and engineers restructuring repos for autonomous agents have shipped 3,000+ PRs in five months ([source](https://x.com/alanchen/status/2092678306303017016)).
 
+## Five-stage autonomous factory loop
+
+High-volume factories converge on five concrete stages that replace human babysitting with explicit files, mechanical checks, blind review, and a single writer to `main`:
+
+```mermaid
+flowchart LR
+  Decide[1: Decide] --> Enforce[2: Enforce]
+  Enforce --> Split[3: Split]
+  Split --> Land[4: Land]
+  Land --> Improve[5: Improve]
+  Improve -.-> Decide
+```
+
+1. **Decide once in short files.** Keep three one-page decision files—`design-principles` (tradeoffs and defaults), `project-goals` (priorities and metrics), and `empirical-research` (how to test an idea before building)—so agents stop pausing every ten minutes to re-ask the same questions.
+2. **Enforce in code, not prose.** Move rules out of long prompt files into deterministic checks along a strictness ladder: fast custom lint rules (`oxc`), **mutation testing** (`Stryker`, which plants deliberate bugs to see whether tests catch them), deterministic network simulation (`Turmoil` for Rust distributed systems), and [[formal-verification|formal proofs]] (`TLA+` and `Lean`) reserved for invariants that can never break, such as payments.
+3. **Split builders and reviewers blindly.** An agent reviewing its own diff approves its own blind spots. Run two isolated builders on different models, hand both outputs anonymously to two reviewers on different models, block only on reproducible bugs, and cap debate at two rounds (see [[parallel-agent-patterns|Parallel Agent Patterns]] and [[verification-skill|Verification Skill]]).
+4. **Land through one single-writer merge queue.** Even with thousands of parallel agent runs, only one merger bot (`Lander` or Rust's `bors` pattern) writes to `main`. It tests small batches (three changes or fewer) across Linux, macOS, and Windows; on a red run it bisects the batch, kicks back only the broken change, and lands the rest. Fast CI is mandatory here—otherwise the queue backs up (see [[agent-native-ci|Agent-Native CI]] and [[deterministic-agent-orchestration|Deterministic Agent Orchestration]]).
+5. **Improve skills with blind A/B evals.** Before keeping a new prompt rule or skill edit, run the old and new versions on the same tasks with a blind judge (for example with `promptfoo`). Keep the edit only if it wins; delete it if it makes no difference (see [[harness-decay-and-model-coupling|Harness Decay and Model Coupling]]).
+
 ## A counterpoint on the label
 
 Not everyone likes the "software factory" label. One critique calls it vague marketing: you don't need a vendor factory, just strong software engineering that pushes decisions out of model judgment and into deterministic codebase layers you own — types, lints, fast tests, formal checks and evals ([source](https://x.com/poteto/status/2118613050462728659), [source](https://x.com/poteto/status/2130046873268334977)). Companies selling factories often ship less software than teams investing directly in deterministic engineering ([source](https://x.com/thdxr/status/2118604739428426223)).
@@ -71,3 +90,4 @@ Related: [[software-factory-worked-example|Minimal Software Factory (Worked Exam
 - [gstack open-source factory workflow](https://x.com/garrytan/status/2130339030223159538)
 - [Agents ping the human](https://x.com/BHolmesDev/status/2115508140192219365)
 - [tstack repository](https://github.com/t3dotgg/tstack)
+- [Five-stage autonomous software factory practices: decision files, enforcement ladder, blind review, Lander merge queue, and blind skill A/B evals (@0xCodez summarizing Lauren Tan / @poteto)](https://x.com/0xCodez/status/2138366337223414102)
