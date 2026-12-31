@@ -81,7 +81,7 @@ Keeping every memory forever makes retrieval slower and less accurate over time.
 
 - **Time-to-live (TTL) by scope.** Temporary task state expires in hours; scratch notes expire in days; durable user facts persist until superseded.
 - **Decay and archiving.** Memories that are never retrieved lose recency weight and move from hot retrieval indexes to cold archive storage.
-- **Tombstones over silent overwrite.** When a fact is retracted or contradicted, record a tombstone or `superseded_by` pointer so a replay or audit can still see what the agent believed at an earlier date, while normal retrieval filters out inactive rows.
+- **Tombstones over silent overwrite.** When a fact is retracted or contradicted, record a tombstone or `superseded_by` pointer so a replay or audit can still see what the agent believed at an earlier date, while normal retrieval filters out inactive rows. When a changed memory reaches an active session, [[context-receipts-and-stable-prefixes|context receipts]] send the difference without rewriting the cached prompt prefix.
 - **Privacy and redaction.** Never let secrets, session tokens, or transient PII cross from episodic logs into semantic memory; scrub before indexing.
 
 > [!important]

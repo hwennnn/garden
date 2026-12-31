@@ -29,11 +29,11 @@ flowchart TD
     M -.->|guides next rollout| S2
 ```
 
-Notice the hidden requirement for tree search in real-world agents: **reversibility**. Searching five branches on a coding repo is easy if you can clone or snapshot the sandbox (see [[system-design/microvm-sandbox-internals|MicroVM Sandbox Internals]]). Searching five branches that send real emails or charge credit cards is not.
+Notice the hidden requirement for tree search in real-world agents: **reversibility**. Searching five branches on a coding repo is easy if you can clone or snapshot the sandbox (see [[system-design/sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]]). Searching five branches that send real emails or charge credit cards is not.
 
 ## Reflection: verbal reinforcement learning
 
-**Reflexion** replaces weight updates with natural-language memory ([Reflexion](https://arxiv.org/abs/2303.11366)). After an episode fails, the agent reads its trajectory and the external error signal, writes a short reflection ("I parsed the date as MM/DD instead of ISO-8601, which broke the filter"), stores that reflection in an episodic buffer, and retries the task with the reflection in context.
+**Reflexion** replaces weight updates with natural-language memory ([Reflexion](https://arxiv.org/abs/2303.11366)). After an episode fails, the agent reads its trajectory and the external error signal, writes a short reflection ("I parsed the date as MM/DD instead of ISO-8601, which broke the filter"), stores that reflection in an episodic buffer (see [[agent-memory-architecture|Agent Memory Architecture]]), and retries the task with the reflection in context.
 
 This works remarkably well when the environment gives concrete feedback—a compiler error, a failing assertion, or a 400 HTTP response—because the critique is anchored in an objective fact.
 

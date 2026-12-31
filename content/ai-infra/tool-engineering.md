@@ -37,7 +37,7 @@ Three patterns keep discovery accurate when an agent has dozens of integrations:
 
 ## Output representation
 
-Raw API responses are built for software, not token budgets. A single GitHub issue JSON blob carries dozens of avatar URLs, node IDs, and empty fields that pollute context and trigger attention dilution.
+Raw API responses are built for software, not token budgets. A single GitHub issue JSON blob carries dozens of avatar URLs, node IDs, and empty fields that pollute context and trigger [[context-rot-and-attention-dilution|attention dilution]].
 
 - **Strip noise, keep semantic identifiers.** Return human-readable slugs (`repo: "hwennnn/garden"`, `pr: 42`) alongside or instead of opaque UUIDs, which models frequently mistype across turns.
 - **Paginate and spill large outputs.** Cap inline tool output (for example, 4–8 KB or 100 lines). For logs, keep the head and tail (where errors live), write the full payload to a file, and return the path plus line count so the agent can `grep` or slice it.
@@ -62,7 +62,7 @@ Compare two error responses for the same bad call:
 }
 ```
 
-Distinguish **retryable input errors** (bad format, missing required field—tell the model the exact fix), **transient failures** (rate limit, timeout—let the harness backoff rather than the model), and **terminal failures** (permission denied, resource missing—tell the model not to retry and suggest the next valid action).
+Distinguish **retryable input errors** (bad format, missing required field—tell the model the exact fix), **transient failures** (rate limit, timeout—let the harness backoff rather than the model), and **terminal failures** (permission denied, resource missing—tell the model not to retry and suggest the next valid action). Repeated failures of the same class are a signal to [[agent-planning-and-replanning|replan]].
 
 > [!important]
 > Spend as much effort tuning tool descriptions, output truncation, and error messages as you spend on the system prompt. Most "model reasoning failures" in tool-using agents are actually ambiguous schemas or uninformative tool errors.

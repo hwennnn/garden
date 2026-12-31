@@ -61,7 +61,7 @@ Clicking a button in Playwright can return "success" even when nothing happenedâ
 Reliable browser agents verify every state-changing action before moving on:
 
 1. **Wait for stability, not fixed sleeps.** Wait for specific post-conditions (network idle for XHR calls, URL change, target selector state change, or MutationObserver settling) instead of brittle `sleep(2000)`.
-2. **Compute an observation diff.** Compare pre-action and post-action AXTree/URL state. If three clicks produce zero DOM mutation and no navigation, surface that explicitly to the model (`"Click on [14] caused no page change; an overlay may be blocking it"`) so it does not loop.
+2. **Compute an observation diff.** Compare pre-action and post-action AXTree/URL state. If three clicks produce zero DOM mutation and no navigation, surface that explicitly to the model (`"Click on [14] caused no page change; an overlay may be blocking it"`) so it does not loop. Record the pre-action observation, the action, and this diff together in the [[agent-trace-ingestion-sampling-and-debugging|run trace]].
 3. **Guard irreversible actions.** Intercept checkout, delete, or submit actions with an explicit policy or human-approval gate before dispatching the final click (see [[agent-guardrails|Agent Guardrails]]).
 
 > [!important]
