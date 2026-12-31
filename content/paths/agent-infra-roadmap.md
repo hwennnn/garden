@@ -66,6 +66,8 @@ flowchart LR
 
 - [ ] [[ai-infra/router-worker-agents|Router and Worker Agents]]: thin orchestrators, isolated specialists, and event subscriptions
 - [ ] [[ai-infra/dynamic-workflows|Dynamic Agent Workflows]]: planner-worker DAGs and parallel checks
+- [ ] [[ai-infra/agent-planning-and-replanning|Agent Planning and Replanning]]: task decomposition, DAG plans, replanning triggers, and horizon error compounding
+- [ ] [[ai-infra/agent-search-and-reflection|Agent Search and Reflection]]: Best-of-N, Tree of Thoughts, LATS/MCTS, and grounded verbal reflection
 - [ ] [[ai-infra/parallel-agent-patterns|Parallel Agent Patterns]]: hillclimb, arena, swarm, and adversarial review
 - [ ] [[ai-infra/mixed-model-agent-teams|Mixed-Model Agent Teams]]: pairing a stronger planner/reviewer with a faster executor
 - [ ] [[ai-infra/chief-of-staff-agent|Chief-of-Staff Agent]]: delegating to fresh subagents with shared state
