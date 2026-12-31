@@ -33,6 +33,14 @@ score(m) = w_recency * exp(-lambda * hours_since_access)
 
 Recency decays exponentially since the last time a memory was accessed (not just created), importance distinguishes a major architecture decision from small talk, and relevance matches the current task.
 
+## Three storage levels: flat file, structured records, retrieval
+
+You do not need a vector database on day one. Memory implementations usually evolve through three levels ([Glassbox: How a bot like Orca's is built](https://glassbox.hwendev.com/docs/how/long-lived-bot)):
+
+1. **Flat Markdown file:** simple, cheap, human-inspectable, and predictable. The reviewed revision of Orca (`fe255ac`, as inferred in Glassbox) used a bounded memory file plus topic files with no per-message vector retrieval—showing how far a clean file layout goes before retrieval complexity pays off.
+2. **Structured records:** a table of `(key, value, source, created_at, status)` rows (for example, `("preferred_language", "User prefers TypeScript", "chat", "2027-01-01", "active")`). Supports clean updates, provenance, contradiction handling, and explicit deletion.
+3. **Retrieval-based memory:** hybrid keyword + semantic search ranked by relevance, recency, importance, source authority, scope, and confidence—needed once durable knowledge outgrows what fits in a bounded file.
+
 ## Consolidation: turning episodes into knowledge
 
 Raw session transcripts are too noisy to keep forever. **Consolidation** is the background pass—similar to sleep in humans—that reads recent episodic logs and distills them into compact semantic facts and procedural updates.
@@ -53,6 +61,20 @@ A consolidation job should do three things:
 2. **Track validity windows.** Store `valid_from` and `valid_to` timestamps on semantic facts (a bi-temporal model). When a user switches default database from MySQL to Postgres, mark the MySQL fact as superseded instead of letting both coexist and contradict each other.
 3. **Promote repeated fixes to procedural memory.** If the same error appears across three episodes, turn the workaround into a reviewed rule or skill—with human or eval review, since unreviewed self-edits can lock in bad habits (see [[self-improving-agent-loops|Self-Improving Agent Loops]]).
 
+### Overnight consolidation and optimistic concurrency
+
+A clean pattern for background consolidation runs a model pass with **tools disabled** so it can only *propose* a candidate memory update (for example, replacing `"User prefers MongoDB"` with `"User prefers PostgreSQL over MongoDB"`). Deterministic application code then validates the proposal before writing:
+
+- Reject outputs containing credentials, tokens, or secrets.
+- Reject deletions of protected or pinned facts.
+- Apply an **optimistic concurrency check** (`UPDATE memories SET ... WHERE version = $start_version`) so the job fails safely if the user edited memory while the background pass was running.
+
+| Dimension | Compaction | Consolidation |
+|---|---|---|
+| **Goal** | Fit the active conversation inside the context window | Improve durable long-term memory quality |
+| **Scope** | Single running session | Across many sessions and episodes |
+| **Trigger** | Token pressure (e.g., 75%–85% of budget) | Periodic schedule (e.g., overnight) or session end |
+
 ## Forgetting: why deletion is a feature
 
 Keeping every memory forever makes retrieval slower and less accurate over time. Deliberate **forgetting** keeps the store sharp:
@@ -70,3 +92,4 @@ Keeping every memory forever makes retrieval slower and less accurate over time.
 - [Cognitive Architectures for Language Agents (CoALA)](https://arxiv.org/abs/2309.02427)
 - [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
 - [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442)
+- [How a bot like Orca's is built (Glassbox)](https://glassbox.hwendev.com/docs/how/long-lived-bot)
