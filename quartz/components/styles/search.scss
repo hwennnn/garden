@@ -27,6 +27,16 @@
       color: var(--gray);
     }
 
+    // Leave room for the wordmark and both mode buttons on narrow phones.
+    @media (width < 24rem) {
+      padding: 0;
+      justify-content: center;
+
+      & > p {
+        display: none;
+      }
+    }
+
     & svg {
       cursor: pointer;
       width: 18px;
