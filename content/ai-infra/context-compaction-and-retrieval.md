@@ -57,6 +57,19 @@ The token count says *when it is needed*. The loop structure says *when it is sa
 
 This is the same idea as a checkpoint in [[durable-runs|Durable Runs]]. Temporal's Continue-As-New checkpoints workflow state into a fresh history "at spots where you are ready to checkpoint your state" ([Continue-As-New](https://docs.temporal.io/workflow-execution/continue-as-new)). Make the compaction step idempotent: the same input history plus the same checkpoint ID should produce one stored summary, even after a retry. See [[temporal-agent-workflows|Temporal Agent Workflows]] and [[temporal-workflows|Temporal Workflows]].
 
+### Comparing compaction strategies
+
+Not every compaction method makes the same trade-off between recall, latency, and [[ml-systems/kv-cache|KV-cache]] reuse:
+
+| Strategy | How it works | Keeps KV prefix? | Best for | Main failure mode |
+|---|---|---|---|---|
+| **Sliding window** | Drop oldest turns past N tokens | No (prefix shifts every turn) | Short stateless chat | Drops early requirements and breaks prefix caching |
+| **Tool-result clearing** | Replace old raw tool outputs with one-line placeholders + file path | Partially (until rewrite) | Coding and search agents | Loses exact error lines if not spilled to disk first |
+| **Anchored structured summary** | Compress turns 1..k into a fixed schema (goals, decisions, files, open bugs) | Yes, between compaction points | Long single-agent runs | Drift or hallucinated state if free-form prose is used |
+| **Sub-agent offloading** | Delegate noisy exploration to a fresh context, return a short digest | Yes (parent stays clean) | Research and multi-file triage | Coordination overhead and ~15× token multiplier if overused |
+
+Start with tool-result clearing (prune-and-spill) because it removes the highest-[[context-rot-and-attention-dilution|distractor]] tokens first. Trigger anchored summarization only when total context crosses a fixed ceiling (such as 70%–85% of the effective budget), so the prompt stays append-only and cache-friendly between compactions.
+
 ## Retrieval instead of re-reading
 
 Once evidence lives in a store, the agent searches it through a tool instead of re-reading whole documents.
@@ -67,6 +80,14 @@ Once evidence lives in a store, the agent searches it through a tool instead of 
 4. **Return top-k chunks** with their IDs as the tool result.
 
 In Anthropic's tests, reranking the top 150 candidates down to 20 cut the top-20 retrieval failure rate from 5.7% to 1.9% when combined with contextual embeddings and BM25 ([contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval)). More chunks is not always better: going from 20 to 50 retrieved documents improved answers by only about 1.5% for one model ([Lost in the Middle](https://arxiv.org/abs/2307.03172)). [[retrieval-and-grounding|Retrieval and Grounding]] covers checking the citations that come back.
+
+### Retrieval ranking for agent context
+
+Standard search ranks chunks by query similarity alone, which is not enough for an agent window. Three extra ranking signals prevent wasted tokens:
+
+- **Recency weighting.** For evolving state (recent commits, live incident logs, updated docs), blend semantic score with a time-decay factor so stale facts do not outrank current ones.
+- **Diversity via MMR (Maximal Marginal Relevance).** Penalize candidate chunks that are near-duplicates of chunks already selected. Five distinct passages beat five overlapping paragraphs from the same page, because duplicates amplify [[context-rot-and-attention-dilution|attention dilution]].
+- **Token-budget packing.** Rank by information density (relevance per token), not raw score, and place the highest-value chunks at the start or end of the injected block rather than burying them in the middle. See [[web-crawling-and-search/hybrid-search-and-reranking|Hybrid Search and Reranking]] for the underlying BM25 + dense + cross-encoder pipeline.
 
 ### Map-reduce over many sources
 
