@@ -89,6 +89,8 @@ Long-running harnesses break when they blur four distinct kinds of data into one
 
 Keeping the raw operation log separate from compacted conversation context lets you compress aggressively without losing crash recovery.
 
+For how durable mailboxes, item/task/dispatch coordination, crash delivery states (`pending`/`accepted`/`rejected`/`unknown`), and reconciliation loops fit around long-lived chat agents, see [[long-lived-agent-architecture|Long-Lived Agent Architecture]].
+
 ## Sources
 
 - [Pi harness design notes on transactional runs and prune-and-spill](https://x.com/MaxForAI/status/2091056022551187579)
