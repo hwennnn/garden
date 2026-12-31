@@ -53,6 +53,8 @@ flowchart LR
 - [ ] [[ai-infra/prompt-injection|Prompt Injection]]: defending against instructions hidden in tool output
 - [ ] [[ai-infra/agent-budgets|Agent Budgets]]: reserve-then-settle cost and token caps
 - [ ] [[ai-infra/usage-metering|Usage Metering]]: counting every event once for billing and quotas
+- [ ] [[ai-infra/agent-tracing-architecture|Agent Tracing Architecture]]: event-sourced spans, execution journal vs trace, and ClickHouse + content-addressed S3 blobs
+- [ ] [[ai-infra/agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]]: idempotent ingestion, tail sampling, cost attribution, and trace replay
 
 **Exercise:** Add a permission policy table (`allow`, `checkpoint`, `ask`, `deny`), a pre-edit file snapshot, and a reserve-then-settle budget guard to your Stage 1 harness.
 

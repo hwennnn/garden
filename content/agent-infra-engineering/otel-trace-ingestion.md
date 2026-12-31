@@ -9,6 +9,8 @@ Trace ingestion is the front door of an observability backend. It accepts spans 
 
 Agent systems make this harder because one run emits a span for each model call, tool call, and retry. The ingest service has to absorb bursts without losing data or running out of memory.
 
+For out-of-order and duplicate span handling, head vs tail sampling, and keeping billing separate from sampled traces, see [[ai-infra/agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]].
+
 ## What OTLP sends
 
 OTLP is the OpenTelemetry protocol. A client sends an `ExportTraceServiceRequest` and gets one response back.

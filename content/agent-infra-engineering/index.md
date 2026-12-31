@@ -33,6 +33,8 @@ Read the steps in order. The foundations and ecosystem pages sit beside the path
 Agents emit spans for every model call and tool call. The first problem is taking in a lot of them quickly, without losing data or crashing.
 
 - [[otel-trace-ingestion|OpenTelemetry Trace Ingestion]]: OTLP over protobuf and JSON, batching into ClickHouse, and pushing back when the server is full.
+- [[ai-infra/agent-tracing-architecture|Agent Tracing Architecture]]: events vs spans vs traces, crash-visible start/finish events, execution journal vs trace, and Postgres/ClickHouse/S3 storage.
+- [[ai-infra/agent-trace-ingestion-sampling-and-debugging|Agent Trace Ingestion, Sampling, and Debugging]]: out-of-order/duplicate spans, tail sampling, cost attribution, and trace-to-eval replay.
 
 ## 2. OLAP at large scale
 
