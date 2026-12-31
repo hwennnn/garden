@@ -1,0 +1,11 @@
+node_modules/
+public/
+.quartz-cache/
+*.tsbuildinfo
+.env*
+.DS_Store
+private/
+drafts/
+inbox/
+sources/
+.obsidian/
