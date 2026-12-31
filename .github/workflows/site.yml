@@ -1,7 +1,7 @@
 name: Garden
 on:
   push:
-    branches: [main, garden-history-255-verify]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
