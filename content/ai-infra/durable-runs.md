@@ -78,9 +78,22 @@ The model proposes a call, and your code decides. In order: parse it, resolve id
 > [!important]
 > Write intent before a tool call and result after. If a worker crashes in the gap, the operation log tells the next worker to reconcile instead of guessing.
 
+## Four separate stores
+
+Long-running harnesses break when they blur four distinct kinds of data into one conversation log:
+
+- **Context:** the small working set sent to the model for the current turn.
+- **Memory:** durable knowledge reused across tasks, tagged with scope and provenance so stale facts can expire.
+- **Task state:** where a specific job stands right now (step, owner, lease, pending approvals).
+- **Event history:** the append-only operation log of what actually ran—writing an *intent* record before every tool call and a *result* record after, so crash recovery knows whether a tool started, finished, or died mid-flight.
+
+Keeping the raw operation log separate from compacted conversation context lets you compress aggressively without losing crash recovery.
+
 ## Sources
 
 - [Pi harness design notes on transactional runs and prune-and-spill](https://x.com/MaxForAI/status/2091056022551187579)
 - [Concurrent session resume without locks](https://x.com/htt_keyboarder/status/2111656199657848922)
 - [Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents)
 - [LoopX durable agent control plane](https://github.com/huangruiteng/loopx)
+- [Harness, Memory, Loops and Graphs: The Architecture of Reliable AI Agents (@bubbubbdex)](https://x.com/bubbubbdex/status/2129596721445454323)
+- [Pi dev notes on intent-before-execute operation logs and crash recovery (@MaxForAI)](https://x.com/MaxForAI/status/2091056022551187579)

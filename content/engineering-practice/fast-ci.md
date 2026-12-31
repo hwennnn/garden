@@ -75,6 +75,8 @@ Splitting big jobs into many small ones is another lever, but it only pays when 
 
 Related: [[ci-spot-runners|CI on Spot Instances]], [[ci-test-selection|CI Test Selection]], [[verification|Verification]], [[software-factory|Software Factory]].
 
+When parallel coding agents are the main consumers of CI, see [[agent-native-ci|Agent-Native CI]] for push-to-green p95 budgets, Perfetto workflow traces, and automated CI regression audits.
+
 ## Sources
 
 - [How I made our CI 20x faster](https://x.com/owengretzinger/status/2116291924219060319)
