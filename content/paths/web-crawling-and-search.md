@@ -60,7 +60,7 @@ Related roadmaps: [[paths/backend-engineering|Backend Engineering]], [[paths/dat
 
 **What to learn:** Detecting JS-rendered pages cheaply, isolating browser sessions with Playwright browser contexts, blocking heavy assets via network interception and **CDP** (Chrome DevTools Protocol, the low-level protocol that controls Chromium), and routing each site adaptively while staying responsible.
 
-- [ ] [[web-crawling-and-search/js-rendering-with-playwright-and-cdp|JS Rendering with Playwright and CDP]]: static-first detection, `page.route`, CDP `Network.setBlockedURLs`, and pool sizing
+- [ ] [[web-crawling-and-search/js-rendering-with-playwright-and-cdp|JS Rendering with Playwright and CDP]] (and [[ai-infra/browser-agents|Browser Agents]] for interactive agent perception and action verification): static-first detection, `page.route`, CDP `Network.setBlockedURLs`, and pool sizing
 - [ ] [[web-crawling-and-search/adaptive-crawling-and-anti-bot|Adaptive Crawling and Anti-Bot Systems]]: bot-defense signals, responsible identification and backoff, and per-host tier routing
 - [ ] [[system-design/untrusted-code-sandbox|Untrusted Code Sandbox]]: isolating headless browsers from host resources and metadata endpoints
 
