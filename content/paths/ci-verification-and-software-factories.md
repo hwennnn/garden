@@ -48,6 +48,7 @@ flowchart LR
 **What to learn:** Why slow CI bottlenecks agent throughput, how to profile runner wait vs setup vs execution time, and how to cut wall time to 1–2 minutes while cutting runner bills.
 
 - [ ] [[engineering-practice/fast-ci|Fast CI Pipelines]]: measuring queue, setup and test time, faster toolchains and pre-push checks
+- [ ] [[engineering-practice/agent-native-ci|Agent-Native CI]]: push-to-green p95 budgets, Perfetto workflow traces, single-command local checks, and daily agent-run CI audits
 - [ ] [[engineering-practice/ci-job-splitting|CI Job Splitting]]: splitting monolithic jobs into parallel shards without starving runners
 - [ ] [[engineering-practice/ci-test-selection|CI Test Selection]]: running affected tests on PRs and full suites on main and merge queues
 - [ ] [[engineering-practice/ci-spot-runners|CI Spot Runners]]: cutting runner cost up to 10x with spot instances and saved images
@@ -105,6 +106,7 @@ flowchart LR
 **What to learn:** How to connect trackers, disposable sandboxes, blind checkers and scheduled improvers into an autonomous loop, and how to test skill edits with blind A/B evals so the system gets better without drifting.
 
 - [ ] [[ai-infra/software-factory|Software Factory]]: tasks, triggers, runs, runners, orchestrators and the counterpoint on the label
+- [ ] [[ai-infra/deterministic-agent-orchestration|Deterministic Agent Orchestration]]: hierarchical delegation vs typed workflow engines when PR volume scales
 - [ ] [[ai-infra/software-factory-worked-example|Minimal Software Factory (Worked Example)]]: a runnable four-role planner-worker-checker-improver loop
 - [ ] [[ai-infra/self-improving-agent-loops|Self-Improving Agent Loops]]: truth maps, mistake classes and blind A/B testing skill edits
 - [ ] [[ai-infra/self-tuning-agents|Self-Tuning Agents]]: runner plus background improver and session-tree logs

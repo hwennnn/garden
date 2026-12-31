@@ -64,6 +64,12 @@ Related: [[delegating-to-agents|Delegating to Agents]], [[agent-friendly-codebas
 
 Related: [[coding-agent-environments|Coding Agent Dev Environments]], [[coding-agent-workflows|Coding Agent Workflows]], [[coding-agent-setup-and-permissions|Coding Agent Setup, Config, and Permissions]], [[paths/coding-agents-and-environments|Working with Coding Agents Roadmap]].
 
+## Surface unstated design decisions
+
+Every prompt leaves dozens of small taste and architecture choices unspecified—error types, retry behavior, naming, data layout. Left alone, an agent picks silently and buries those choices across a 600-line diff.
+
+Add one instruction to your task prompt: ask the agent to keep a running list of every taste and design decision it encountered that was not in your prompt, and output that list at the end alongside the other options it considered. Reviewing five explicit decisions takes thirty seconds and catches silent drift before you read the diff.
+
 ## Sources
 
 - [How I work with agents](https://x.com/thorstenball/status/2114386050638336082)
@@ -71,3 +77,4 @@ Related: [[coding-agent-environments|Coding Agent Dev Environments]], [[coding-a
 - [Your prompts should feel a little delusional](https://x.com/poteto/status/2126754224843473374)
 - [A formal-methods prompt for agents](https://x.com/infinterenders/status/2126834177605845422)
 - [Insufficiently ambitious prompting](https://x.com/davidsenra/status/2132138745126363163)
+- [Prompting agents to list unstated taste and design decisions (@trq212)](https://x.com/trq212/status/2136923689232855137)

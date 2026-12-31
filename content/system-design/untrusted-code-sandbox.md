@@ -62,6 +62,8 @@ Its argument: an agent in production needs more than a fast-booting VM. It needs
 
 Related: [[microvm-sandbox-internals|How MicroVM Sandboxes Work]], [[multi-tenant-agent-runtime|Multi-Tenant Agent Runtime]], [[async-jobs|Async Jobs]], [[virtual-memory|Virtual Memory]].
 
+When the sandboxed workload is a coding agent that needs selective internet access (model APIs, git hosts, registries) rather than total offline isolation, see [[network-first-agent-sandboxing|Network-First Agent Sandboxing]] for L4/L7 egress filtering and proxy-side credential swapping.
+
 ## Sources
 
 - [Sandboxes are dead](https://x.com/mlejva/status/2111102659377946821)

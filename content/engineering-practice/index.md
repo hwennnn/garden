@@ -35,7 +35,7 @@ A test that just repeats the new code stays green even when the behavior is wron
 - [[make-mistakes-impossible|Make Repeated Mistakes Impossible]]: turn mistakes that keep coming back into architecture, types, lints or tests
 - [[judgment-to-determinism|From Agent Judgment to Determinism]]: seven layers of checks, from codebase shape to runtime, that leave agents less to decide
 - [[ci-test-selection|CI Test Selection]]: run only affected tests on pull requests and keep the full suite before deploy
-- [[fast-ci|Fast CI Pipelines]]: split job time into waiting, setup and running, then fix the biggest part
+- [[agent-native-ci|Agent-Native CI]], [[fast-ci|Fast CI Pipelines]]: split job time into waiting, setup and running, then fix the biggest part
 - [[ci-job-splitting|Splitting CI Jobs]]: split big jobs into small parallel ones, and the runner limits that make it backfire
 - [[ci-spot-runners|CI on Spot Instances]]: self-hosted spot runners from a saved image, with on-demand fallback for long jobs
 - [[digital-twin-tests|Headless E2E Tests with Digital Twins]]: user-level tests against stateful fakes of every outside service

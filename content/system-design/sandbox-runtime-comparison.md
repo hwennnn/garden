@@ -54,6 +54,8 @@ Use **Firecracker directly** when sub-second snapshot restore, copy-on-write RAM
 > [!important]
 > Kernel isolation does not fix network egress or credential theft. Pair any runtime with default-deny egress rules and [[agent-credential-brokering|short-lived credentials]] outside the guest.
 
+Runtime isolation alone does not stop a prompt-injected agent from exfiltrating secrets over allowed HTTPS connections; pair it with [[network-first-agent-sandboxing|Network-First Agent Sandboxing]].
+
 ## Sources
 
 - [gVisor Security Model](https://gvisor.dev/docs/architecture_guide/security/)

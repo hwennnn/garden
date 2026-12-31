@@ -60,6 +60,7 @@ Related roadmaps: [[paths/ml-and-ai-infra|ML and AI Infra]], [[paths/backend-eng
 - [ ] [[engineering-practice/agent-friendly-codebase|Agent-Friendly Codebase]]: types, property tests, expect tests, and cheapest-check-first feedback loops
 - [ ] [[ai-infra/coding-agent-setup-and-permissions|Coding Agent Setup, Config, and Permissions]]: pre-tool hooks, push locks, and read-only production DB roles
 - [ ] [[system-design/untrusted-code-sandbox|Untrusted Code Sandbox]]: isolating untrusted code execution from host secrets
+- [ ] [[system-design/network-first-agent-sandboxing|Network-First Agent Sandboxing]]: default-deny L4/L7 egress proxies, credential swapping, and why filesystem-only jails leak
 
 **Hands-on project — Guardrail and pre-commit harness:** Add a pre-tool-call hook (or sandbox policy) that blocks destructive commands (`rm -rf`, force-push, credential reads) and wire an auto-fixing linter plus fast typecheck into pre-commit. Cap context/compaction limits and subagent concurrency in your harness config.
 
