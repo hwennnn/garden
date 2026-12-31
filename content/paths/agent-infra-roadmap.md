@@ -88,6 +88,7 @@ flowchart LR
 - [ ] [[ai-infra/agent-run-api|Agent Run API]]: async run resources, public state projections, and streaming
 - [ ] [[ai-infra/harness-adapters|Harness Adapters]]: wrapping different harnesses behind one event format
 - [ ] [[ai-infra/durable-runs|Durable Runs]]: leases, fencing, and unknown tool outcomes
+- [ ] [[ai-infra/long-lived-agent-architecture|Long-Lived Agent Architecture]]: durable mailboxes, crash delivery states, item-task-dispatch verification, and reconciliation loops
 - [ ] [[ai-infra/temporal-agent-workflows|Temporal Agent Workflows]]: durable loops, activities, and approval signals
 - [ ] [[ai-infra/multi-tenant-agent-runtime|Multi-tenant Agent Runtime]]: admission control, sandbox-as-a-tool, and fairness
 - [ ] [[system-design/sandbox-snapshots-and-warm-pools|Sandbox Filesystem Snapshots and Warm Pools]]: CoW filesystems, restore hazards, warm pool sizing, and session hibernation
