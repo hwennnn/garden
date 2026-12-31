@@ -49,6 +49,7 @@ A queue makes delivery durable, but it doesn't make side effects safe. [[Durable
 ## Long coding runs
 
 [[long-running-harness|Long-Running Agent Harness]] adds planners, evaluators and acceptance contracts for multi-hour work. [[dynamic-workflows|Dynamic Agent Workflows]] lets an agent write a script that fans work out to subagents with clean contexts. [[agent-skills|Agent Skills]] keeps instruction files short. [[context-graphs|Context Graphs]] records why decisions were made. [[concurrent-session-writes|Concurrent Session Writes]] shows what breaks when two processes resume the same session.
+- [[harness-decay-and-model-coupling|Harness Decay and Model Coupling]]: why old rules rot as models improve, how to ablate skills and audit session drift, and why post-training couples models to native tool schemas.
 
 ## Agents as a product
 
@@ -59,6 +60,7 @@ A queue makes delivery durable, but it doesn't make side effects safe. [[Durable
 - [[always-on-agents|Always-On Agents]] keep working after you close the laptop.
 - [[persistent-agents|Persistent Agents]] pursue a goal across many runs, schedule themselves and learn from feedback.
 - [[router-worker-agents|Router and Worker Agents]] splits one agent into a router that talks to people and workers that run tasks in parallel.
+- [[deterministic-agent-orchestration|Deterministic Agent Orchestration]]: why agent-over-agent supervision breaks at high PR volume, and when to put typed workflow engines in charge of scheduling, retries, and merge queues.
 - [[delegating-to-agents|Delegating to Agents]] is about trusting agents to run unattended.
 - [[software-factory|Software Factory]] turns tickets into merged code, with a runnable four-role blueprint in [[software-factory-worked-example|Minimal Software Factory (Worked Example)]] and a full path in [[paths/ci-verification-and-software-factories|CI, Verification and Software Factories roadmap]].
 - [[agent-team-setup|Coding Agents Across a Team]] shows one small team's shared setup: a leader agent per person, an agent mailbox and risk-based review.
