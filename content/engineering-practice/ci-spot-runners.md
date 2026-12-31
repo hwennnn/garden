@@ -38,6 +38,18 @@ Spot is not the only way down. Another team left a single third-party runner ser
 
 Broken down by run type, every workflow got cheaper, from 2.8x for a validation-only release to 22x for a push to main.
 
+## Bare-metal k3s clusters on a private mesh
+
+When you want flat monthly pricing and zero spot preemption, another option is renting a handful of bare-metal servers (for example on Hetzner), running **k3s** (a lightweight Kubernetes distribution) to schedule ephemeral GitHub Actions runners, and connecting the nodes over a private **Tailscale** mesh network.
+
+| Setup | Cost shape | Preemption risk | Local disk cache | Ops burden |
+|---|---|---|---|---|
+| Hosted GitHub runners | Per-minute (high at volume) | None | Cold every run | Lowest |
+| Cloud spot instances | Per-minute (deep discount) | Medium (reclaimed with short notice) | Needs external cache | Medium |
+| Bare-metal k3s + private mesh | Flat monthly per server | None | Fast local NVMe | You own OS patching and burst capacity |
+
+Bare-metal runners shine when CI volume is steady and high—especially with parallel coding agents pushing continuously (see [[agent-native-ci|Agent-Native CI]]). The catch is peak bursting: if ten teams push at once, you either queue on fixed hardware or overflow to cloud spot runners.
+
 ## Gotchas
 
 ### Long jobs die near the end
@@ -76,3 +88,4 @@ Related: [[fast-ci|Fast CI Pipelines]], [[ci-job-splitting|Splitting CI Jobs]].
 - [Fast tests dampen preemption](https://x.com/charlesma_/status/2127588579040018776)
 - [About 6x cheaper vCPU minutes across 3 providers](https://x.com/agiprep/status/2129293244882391322)
 - [\$1k monthly CI bill on a hosted runner service](https://x.com/agiprep/status/2128135817097019537)
+- [Self-hosted GitHub Actions runners on Hetzner bare-metal, k3s, and Tailscale (@ooscaar)](https://x.com/ooscaar/status/2136093476051640729)
