@@ -39,6 +39,7 @@ Learn the math before the runtime. The KV cache exists because attention is mask
 - [[GPU Systems]]: kernels, warps, device memory, and why attention spends so much time moving data between HBM and on-chip memory.
 - [[Inference Scheduling]]: deciding the batch at every step, paging the cache, and speculative decoding.
 - [[Production Serving]]: admit a request only when it fits, stream tokens as they finish, free memory when done.
+- [[inference-routing-and-latency|Inference Routing, Parallel Generation, and Latency]]: routing requests, generating tokens in parallel, and breaking down latency.
 
 ## Serving across GPUs
 

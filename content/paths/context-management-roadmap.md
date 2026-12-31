@@ -57,7 +57,9 @@ flowchart LR
 
 **What to learn:** Keeping oversized tool outputs out of the window without losing data, compacting to fixed schemas at ~85% capacity, and grounding answers in retrieved evidence.
 
+- [ ] [[ai-infra/context-rot-and-attention-dilution|Context Rot and Attention Dilution]]: why accuracy drops before the token limit
 - [ ] [[ai-infra/context-compaction-and-retrieval|Context Compaction and Retrieval]]: three memory tiers, prune-and-spill to disk, and schema compaction
+- [ ] [[ai-infra/context-receipts-and-stable-prefixes|Context Receipts and Stable Prefixes]]: sending only changed context while preserving the cached prefix
 - [ ] [[ai-infra/retrieval-and-grounding|Retrieval and Grounding]]: separating evidence lookup from claim verification
 
 **Exercise:** Implement a tool-output interceptor that spills any output over 2,000 characters to a temp file, returns the tail plus the file path, and triggers schema compaction (`goal`, `decisions`, `files`, `open_errors`, `next_step`) when estimated tokens exceed 85% of the window.
@@ -69,6 +71,7 @@ flowchart LR
 **What to learn:** Moving persistent facts from conversation history to a structured `memory/` directory, scoping memory by user/agent/org, and preventing concurrent session corruption.
 
 - [ ] [[ai-infra/session-vs-memory|Session vs Memory]]: conversation history vs cross-session facts, `memory/` directories, and scoped stores
+- [ ] [[ai-infra/agent-memory-architecture|Agent Memory Architecture]]: episodic, semantic, and procedural memory, consolidation, and forgetting
 - [ ] [[ai-infra/concurrent-session-writes|Concurrent Session Writes]]: preventing two resumes from overwriting one session file
 - [ ] [[ai-infra/long-running-harness|Long-Running Agent Harness]]: externalizing state for 200+ hour trajectories
 
