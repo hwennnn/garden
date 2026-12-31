@@ -63,6 +63,7 @@ flowchart LR
 **Read in order:**
 - [ ] [[ai-infra/testing-agents-and-harnesses|Testing Agents and Harnesses]]: grading outcomes, tool calls, transcripts, and testing the loop with a stub model
 - [ ] [[ai-infra/agent-scenario-evals|Multi-Tool Scenario Evals]]: end-to-end multi-turn tasks with a simulated user and clean environment per trial
+- [ ] [[ai-infra/agent-benchmarks-and-replay|Agent Benchmarks and Replay]]: recorded replay, simulated environments, and public benchmarks
 - [ ] [[ai-infra/agent-eval-coverage|Agent Eval Coverage]]: step graders, fault-injecting mocks, 20-turn constraint retention, fuzzing, and cost curves
 
 **Hands-on exercise:** Add a mock tool server that injects 500 errors and malformed JSON on 20% of calls, plus a 10+ turn test that sets a constraint in turn 2 and verifies the agent still obeys it near the end.
