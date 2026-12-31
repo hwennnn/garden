@@ -32,6 +32,8 @@ flowchart LR
   Model -->|remember or forget| M
 ```
 
+For the deeper storage split—episodic, semantic, and procedural stores, MemGPT paging, consolidation pipelines, and forgetting—see [[agent-memory-architecture|Agent Memory Architecture]].
+
 ## How to design memory
 
 Answer five questions before writing code.
