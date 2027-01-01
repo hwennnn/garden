@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!download.mts
+!embed.mts
+!garden.mts
+!publication.mts
+!main.mts
+!server.mts

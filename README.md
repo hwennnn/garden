@@ -7,6 +7,10 @@ I’m still figuring out how to learn alongside AI agents. If my agent fixes a s
 - [Garden](https://garden.hwendev.com/) — Explore my notes or follow a learning path through a topic.
 - [LeetCode Solutions](https://leetcode.hwendev.com/) — Browse my solutions to the problems I’ve worked through.
 
+## Garden for agents
+
+The [read-only MCP service](mcp/README.md) lets agents search published notes, read a passage with its citation, follow related articles and list topics. It runs separately from Quartz. The guide covers local setup, the HTTPS endpoint after deployment, example agent instructions and release checks.
+
 <details>
 <summary>Running and updating the Garden</summary>
 
