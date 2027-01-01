@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"
 import { z } from "zod"
 import { origin, slug, terms } from "./garden.mts"
+import type { VerifyOwner } from "./access.mts"
 import type { Catalog } from "./publication.mts"
 
 const annotations = {
@@ -91,7 +92,7 @@ function tools(catalog: Catalog) {
   return server
 }
 
-export function httpServer(catalog: Catalog, production = false) {
+export function httpServer(catalog: Catalog, access?: "local" | VerifyOwner) {
   let active = 0
   let remaining = 120
   let reset = Date.now() + 60000
@@ -102,46 +103,53 @@ export function httpServer(catalog: Catalog, production = false) {
       const reject = (code: number) => res.writeHead(code, { Connection: "close" }).end()
       const local = "127.0.0.1:" + req.socket.localPort
       const host = req.headers.host
-      const allowed =
-        host === local
-          ? "http://" + local
-          : production && host === new URL(origin).host
-            ? origin
-            : null
+      const loopback = req.socket.remoteAddress === "127.0.0.1" && host === local
+      const allowed = loopback ? "http://" + local : origin
       if (
-        !allowed ||
+        (!loopback && (access === "local" || host !== new URL(origin).host)) ||
         req.headersDistinct.host?.length !== 1 ||
         (req.headers.origin !== undefined && req.headers.origin !== allowed)
       )
         return reject(403)
-      if (req.url === "/health" && host === local && req.method === "GET") {
+      if (req.url === "/health" && loopback && req.method === "GET") {
         const health = catalog.health()
         return res
           .writeHead(health.ready ? 200 : 503, { "Content-Type": "application/json" })
-          .end(JSON.stringify(health))
+          .end(JSON.stringify({ ...health, mcpEnabled: !!access }))
       }
       if (req.url !== "/mcp") return reject(404)
-      if (req.method !== "POST") {
-        res.setHeader("Allow", "POST")
-        return reject(405)
-      }
-      if (!catalog.current()) return reject(503)
+      if (!access) return reject(503)
       if (Date.now() >= reset) {
         remaining = 120
         reset = Date.now() + 60000
       }
       if (active >= 4 || remaining < 1) return reject(429)
+      active++
+      remaining--
+      res.once("close", () => {
+        active--
+      })
+      if (access !== "local") {
+        const assertions = req.headersDistinct["cf-access-jwt-assertion"]
+        if (assertions?.length !== 1 || !assertions[0]) return reject(401)
+        try {
+          const status = await access(assertions[0])
+          if (status !== 200) return reject(status)
+        } catch {
+          return reject(503)
+        }
+      }
+      if (req.method !== "POST") {
+        res.setHeader("Allow", "POST")
+        return reject(405)
+      }
+      if (!catalog.current()) return reject(503)
       if (
         !/^application\/json(?:;|$)/i.test(req.headers["content-type"] ?? "") ||
         req.headers["content-encoding"]
       )
         return reject(415)
       if (Number(req.headers["content-length"]) > 16384) return reject(413)
-      active++
-      remaining--
-      res.once("close", () => {
-        active--
-      })
       try {
         const chunks: Buffer[] = []
         let size = 0

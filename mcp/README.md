@@ -2,23 +2,26 @@
 
 Garden is a public reference library. A separate process reads the deployed [Quartz index](https://garden.hwendev.com/static/contentIndex.json). It has no repository access, admin tools or hosted inference. Starting the static site alone does not start MCP.
 
-## Connect
+## Connect after release
 
-Use a client that supports [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Use `http://127.0.0.1:8787/mcp` for local testing. After the service is released and verified, use `https://garden.hwendev.com/mcp` without a trailing slash. No key is required. This server is intended for server-side clients. Browser clients sending another site's Origin will receive 403.
+Only the owner can use the remote tools. Use a [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) client with OAuth discovery, dynamic client registration, PKCE and RFC 8707 resource indicators. The endpoint is `https://garden.hwendev.com/mcp`. Do not paste a cookie, assertion or bearer token into client config.
 
-In [Codex](https://developers.openai.com/codex/mcp), add this to your user config and reconnect.
+For [Codex](https://developers.openai.com/codex/mcp), add the server to your user config, then run `codex mcp login garden`.
 
 ```toml
 [mcp_servers.garden]
 url = "https://garden.hwendev.com/mcp"
 ```
 
-In [Claude Code](https://code.claude.com/docs/en/mcp), run the following in the project where you want Garden.
+For [Claude Code](https://code.claude.com/docs/en/mcp), run the following in your project, then choose Garden in `/mcp` and authenticate.
 
 ```sh
 claude mcp add --transport http garden https://garden.hwendev.com/mcp
-claude mcp list
 ```
+
+On first connection, Cloudflare challenges the client with HTTP 401 and a `WWW-Authenticate` discovery link. Follow the browser prompt on the same computer, check the application and sign in with the allowed identity. The browser returns to the client on a local port. Reconnect and check for four tools. A client that supports refresh can renew its access token while the grant lasts. Access checks policy again on renewal. Sign in again when the grant expires.
+
+For local development, start the [loopback server](#run-safely) and substitute `http://127.0.0.1:8787/mcp` in the client setup. Skip sign-in. Only explicit `--local` mode accepts unauthenticated requests. Other processes on that machine can use it. Never forward its port, expose it through a proxy or run it on an untrusted shared machine.
 
 A connection makes tools available. To tell an agent when to use them, put a short rule in its project instructions, for example in `AGENTS.md` or `CLAUDE.md`.
 
@@ -34,7 +37,7 @@ Each success contains one MCP text block with JSON. Each citation has a `slug`, 
 | --- | --- | --- |
 | `garden_search` | `{"query":"Idempotency-Key","limit":3}` | Ranked citations with a `section` ID and a snippet of up to 240 characters plus ellipses. No hits gives `[]`. |
 | `garden_read` | `{"slug":"backend/idempotency"}` | Citation, tags and ordered `sections` with `section` and `text`. Add `"section":"…"` using a returned ID to get just one passage. |
-| `garden_related` | `{"slug":"backend/idempotency","limit":4}` | Other published citations, ranked by outgoing link (4), backlink (2) and shared tags (1 each). |
+| `garden_related` | `{"slug":"backend/idempotency","limit":4}` | Other published citations, ranked by outgoing link (4), backlink (2) and shared tags (1 each). Both directions resolve folder links such as `career/` to `career/index` and `/` to `index`. |
 | `garden_topics` | `{}` | Alphabetical tag-to-article counts, such as `{"backend":18}` for one tag. |
 
 Queries accept 1–256 characters after trimming. Limits default to 5 and range from 1 to 10. Bad input, unknown slugs or stale section IDs return a tool error. Search again after a note changes. The feed supplies plain text, so tables, code and diagrams may lose formatting. Follow the citation for the rendered page.
@@ -50,10 +53,10 @@ cd "$work"
 npm ci --ignore-scripts --no-audit
 npm test
 npm run model
-npm start
+npm start -- --local
 ```
 
-The tests use a small synthetic publication and deterministic vectors, including a real SDK client talking to a loopback server. The model command downloads and verifies three pinned files. Startup contacts only the public index and binds to 127.0.0.1. In another shell in the disposable directory, wait for `curl -fsS http://127.0.0.1:8787/health` to return 200, then run `node smoke.mts` for a real four-tool check. Stop the server with Ctrl-C. Delete only your disposable copy when finished.
+Tests run offline with a synthetic publication, deterministic vectors, short-lived test keys and simulated provider responses. A real SDK client exercises both loopback and signed requests. The model command downloads and verifies three pinned files. Startup contacts only the public index and binds to 127.0.0.1. In another shell in the disposable directory, wait for `curl -fsS http://127.0.0.1:8787/health` to return 200, then run `node smoke.mts --local` for a real four-tool check. Stop the server with Ctrl-C. Delete only your disposable copy when finished.
 
 ## Index and ranking
 
@@ -81,25 +84,42 @@ Each comparison runs one query per case and records the first acceptable page in
 
 Hybrid recovered file durability and browser request timing but lost the checkout retry question. It also missed overflowing chat history and a single customer monopolizing workers. We used this small development set to choose the model and ranking. Results may differ on new questions.
 
-On an ARM64 Mac, 2,542 passages took 40.3 s to load and index from local JSON. The no-change check took 2.2 ms. An edited home page took 106 ms and one new vector. Warm embedding plus ranking took 5.3 ms p50 and 12.6 ms p95 over the 30 queries, excluding HTTP. Peak process RSS was 341 MiB including the refresh test. SQLite occupied 2.8 MB in memory and model files about 34 MiB on disk. A read-only Linux ARM64 container with one CPU and 768 MiB available took 45 s to become ready and used 215 MiB after the smoke test. Measure again on the target architecture.
+On an ARM64 Mac, 2,542 passages took 40.3 s to load and index from local JSON. The no-change check took 2.2 ms. An edited home page took 106 ms and one new vector. Warm embedding plus ranking took 5.3 ms p50 and 12.6 ms p95 over the 30 queries, excluding HTTP. Peak process RSS was 341 MiB including the refresh test. SQLite occupied 2.8 MB in memory and model files about 34 MiB on disk. A read-only Linux ARM64 container limited to one CPU and 768 MiB took 44.5 s to index the public feed and passed all four tools with a signed test identity. Recheck performance with the live provider on the target architecture.
 
-## Release and operate
+## Production access and deployment
 
-Build from a reviewed commit using only the package as Docker context. From a clean checkout at that revision run the commands below. Keep the previous image digest for rollback.
+[Cloudflare Managed OAuth](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/) handles discovery, registration, login and token exchange. The client sends an opaque OAuth bearer token to Cloudflare. Access forwards a signed `Cf-Access-Jwt-Assertion` to Garden. Browser Access sessions can produce the same assertion. The origin verifies the human owner in both cases and cannot infer the original grant type. It ignores bearer tokens and plain identity headers.
+
+1. Protect only `garden.hwendev.com/mcp` on the proxied hostname with a dedicated Access application. Allow the single owner email. Avoid bypass, service-token and domain-wide policies. Enable Managed OAuth and dynamic registration. For native callbacks, **Allow localhost clients** covers `localhost` and **Allow loopback clients** covers `127.0.0.1` with dynamic ports. Enable the forms your clients use. The smoke test needs loopback. Avoid unrelated redirect URLs. Set a short token lifetime and a longer finite grant.
+2. Build from the reviewed repository root with `docker build -t "garden-mcp:$(git rev-parse HEAD)" mcp`. Record the immutable image digest. Run the default `--container` command as the image's unprivileged user on a private proxy network, internal port 8787, read-only filesystem, dropped capabilities, no privilege escalation, one CPU, 768 MiB and 64 PIDs. Never mount a checkout or publish a host port. Production rejects `--local`.
+3. Set the three runtime variables below in the private deployment manager. Keep values out of Git, build arguments, command lines and diagnostics. Allow outbound HTTPS for the published index and the team's signing keys. No Cloudflare management credential is needed.
+4. Check `GET http://127.0.0.1:8787/health` inside the container. Wait for `ready: true` and `mcpEnabled: true`. Readiness measures the index. Enabled means the configuration parsed. Neither proves a live login. Without valid settings, every MCP request returns 503 even on loopback.
+5. Route only the exact HTTPS path `/mcp` to this service. Preserve Host, Origin, the Access assertion and MCP headers. Disable caching and keep the origin private. Leave discovery to Cloudflare. Never route `/health`, the homepage or the site's other paths to the service. Keep request bodies, queries, callback URLs, headers, credentials and cookies out of logs and traces.
+
+| Private variable | Expected value |
+| --- | --- |
+| `CF_ACCESS_ISSUER` | Exact HTTPS team origin from Access ending in `.cloudflareaccess.com`, without trailing slash or path |
+| `CF_ACCESS_AUD` | The dedicated application's 64-character lowercase hexadecimal audience tag |
+| `GARDEN_OWNER_EMAIL` | The single owner email allowed by policy, compared case-insensitively |
+
+Before reading an RPC, the service uses [Cloudflare's validation procedure](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) with `jose`. It checks RS256 signature, key ID, issuer, audience, expiry, any not-before time, application type, nonempty subject and owner email. It rejects service identities. Only the configured issuer's `/cdn-cgi/access/certs` supplies keys. Fetches time out after 3 seconds. Keys are cached for 10 minutes with a 30-second cooldown on refresh for a new key ID.
+
+### Release smoke test
+
+First verify an unauthenticated non-browser request receives a 401 Bearer challenge with discovery metadata at the edge. A browser redirect alone is insufficient. Verify the metadata is reachable, other accounts are denied and the public homepage, articles, documentation, index and redirects still work.
+
+With approval to register a client and sign in, use the disposable copy from [Run safely](#run-safely) after `npm ci`. No model download or local Garden process is required.
 
 ```sh
-version="$(git rev-parse HEAD)"
-docker build -t "garden-mcp:$version" mcp
-docker run --rm --name garden-mcp --read-only --cap-drop ALL \
-  --security-opt no-new-privileges --cpus=1 --memory=768m --pids-limit=64 \
-  -p 127.0.0.1:8787:8787 "garden-mcp:$version"
+node smoke.mts --public
 ```
 
-For production use a separate unprivileged container with the same limits on the proxy network, no host port, no mounted checkout or secrets. Use a versioned image built for the host architecture. Check container health and issue the four-tool smoke check internally before switching traffic. From the package directory, `docker exec -i garden-mcp node --input-type=module-typescript < smoke.mts` runs that check.
+Open the printed loopback address on that machine within three minutes. The SDK registers a client and starts authorization with PKCE. Complete sign-in in the browser. The script checks the callback state, exchanges the code, lists tools and exercises all four. It keeps credentials in memory and reports only the local start address and outcome. Do not enable HTTP debugging or copy the callback URL. The script exits after one session. Separately verify token renewal in a persistent client across an access-token expiry and sign-in after the grant ends.
 
-Route only the exact HTTPS host and path `garden.hwendev.com/mcp` to port 8787 at higher priority than the site's catch-all. Preserve Host, Origin, path, protocol headers and JSON bodies. Disable caching and body logging. Keep the existing site and redirects intact. Check the homepage, a note, existing documentation routes and `/mcp/` against the pre-release responses. Run `node smoke.mts --public` from the disposable client copy before enabling agents. A site merge or static deployment alone does not release MCP.
+## Monitor, revoke and recover
 
-- Monitor the container's internal `GET /health` on 127.0.0.1. It reports `ready`, last poll `failed`, last successful `checked` in Unix milliseconds and `pages`. Alert on repeated failures, stale checks, unexpected counts, restarts or sustained 429/503 responses. Watch memory and CPU during cold start and after publishing.
-- 403 indicates an invalid Host or Origin. GET on the MCP path returns 405 because there is no server event stream. Use an SDK client with JSON and event-stream in Accept. The service rejects batches, compressed requests, headers over 8 KiB and bodies over 16 KiB. It allows 32 connections, four simultaneous requests and 120 admitted POSTs per minute across all clients. Back off on 429. A shared limit can be exhausted by one client.
-- For 503, check startup time, model checksums, DNS, TLS and the fixed publication's HTTP status, size, shape and freshness. Compare a removed slug with the deployed index. Check again after a successful poll. Avoid logging queries while diagnosing. The service logs generic refresh failures only. Agents, proxies and clients may retain their own history.
-- Roll back by starting the previous digest, waiting for it to rebuild against the current publication, running the internal smoke check and switching only the MCP route back. For a first release, remove that route and stop the new container. Recheck the site and redirects. No schema migration or volume restore is needed.
+- Watch internal health for `failed`, last successful `checked` (Unix milliseconds) and `pages`. Alert on stale polls, unexpected counts, restarts and sustained 429 or 503 responses. Check CPU and memory through startup and publication. Verify removals after the next successful poll.
+- A missing edge challenge or a login loop warrants checking Managed OAuth, metadata and the exact callback host. At the origin 401 means a missing or invalid assertion, 403 means owner, Host or Origin rejection, and 503 can mean missing configuration, unavailable signing keys or an unavailable index. Check the clock, deployment settings, DNS, TLS, checksums and feed freshness. Inspect status counts without capturing requests.
+- Authorized GET on `/mcp` returns 405. Use POST with JSON and event-stream in Accept. Limits are 8 KiB headers, 16 KiB body, 32 connections, four simultaneous requests and 120 admissions per minute across clients including authorization. Batches and compressed requests are rejected. Back off on 429.
+- To revoke, remove the allow rule for the identity and [revoke the application's sessions](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/). Sign out in connected clients and clear their saved grants. Local JWT verification cannot detect revocation before expiry. Withdraw the route immediately for urgent containment and verify denial before restoring it.
+- Restart the service to rebuild its memory-only index and key cache. Recreate it with the new private settings after a configuration change. Wait for health and repeat the release checks. To roll back, keep Access enabled and restore the previous verified, owner-protected image digest and matching settings. If none exists, withdraw the MCP route and stop the container. Recheck denial and the public site. There is no database to restore.

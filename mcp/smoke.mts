@@ -2,10 +2,11 @@ import assert from "node:assert/strict"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
 import { z } from "zod"
+import { endpoint, login } from "./login.mts"
 
-const base = process.argv.includes("--public")
-  ? "https://garden.hwendev.com"
-  : "http://127.0.0.1:8787"
+const mode = process.argv[2]
+if (process.argv.length !== 3 || (mode !== "--local" && mode !== "--public"))
+  throw Error("Choose --local for development or --public for an interactive owner login")
 const client = new Client({ name: "garden-smoke", version: "1" })
 async function call(name: string, args: Record<string, string> = {}) {
   const result = await client.callTool({ name, arguments: args })
@@ -18,7 +19,16 @@ async function call(name: string, args: Record<string, string> = {}) {
 }
 
 try {
-  await client.connect(new StreamableHTTPClientTransport(new URL(base + "/mcp")))
+  const remote = mode === "--public"
+  const target = new URL(remote ? endpoint : "http://127.0.0.1:8787/mcp")
+  const headers = new Headers()
+  if (remote) {
+    const token = await login((local) => console.log("Open this address in your browser", local))
+    headers.set("Authorization", "Bearer " + token)
+  }
+  await client.connect(
+    new StreamableHTTPClientTransport(target, { requestInit: { headers, redirect: "error" } }),
+  )
   const { tools } = await client.listTools()
   assert.equal(tools.length, 4)
   assert(tools.every((tool) => tool.annotations?.readOnlyHint))
@@ -33,14 +43,10 @@ try {
   assert(related.length > 0)
   const topics = await call("garden_topics")
   assert(topics.backend > 0)
-  console.log({
-    url,
-    section,
-    snippet,
-    sections: page.sections.length,
-    related: related[0],
-    backend: topics.backend,
-  })
+  console.log("Garden smoke passed. All four read-only tools returned the expected results.")
+} catch {
+  console.error("Garden smoke failed. Check access, discovery, sign-in and service readiness.")
+  process.exitCode = 1
 } finally {
   await client.close()
 }

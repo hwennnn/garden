@@ -28,9 +28,14 @@ const article = z.object({
 
 type Citation = { slug: string; title: string; url: string }
 type Section = { section: string; text: string }
-type Page = Citation & { tags: string[]; links: string[]; sections: Section[] }
+type Page = Citation & { tags: string[]; links: Set<string>; sections: Section[] }
 type Passage = Citation & Section & { vector: Float32Array }
 export const digest = (text: string) => createHash("sha256").update(text).digest("hex")
+
+function linkSlug(link: string) {
+  if (link === "/") return "index"
+  return link.endsWith("/") ? link + "index" : link
+}
 
 function sections(content: string): Section[] {
   const result: Section[] = []
@@ -132,7 +137,12 @@ export class Garden {
         const url = origin + "/" + slug.replace(/(^|\/)index$/, "$1")
         const parts = sections(content)
         const citation = { slug, title, url }
-        garden.pages.set(slug, { ...citation, tags, links, sections: parts })
+        garden.pages.set(slug, {
+          ...citation,
+          tags,
+          links: new Set(links.map(linkSlug)),
+          sections: parts,
+        })
         for (const tag of tags) garden.topics.set(tag, (garden.topics.get(tag) ?? 0) + 1)
         for (const part of parts) {
           if (garden.passages.length >= 10000) throw Error("Publication too large")
@@ -167,7 +177,6 @@ export class Garden {
   related(key: string, limit: number) {
     const source = this.pages.get(key)
     if (!source) return
-    const linked = new Set(source.links.map((link) => (link.endsWith("/") ? link + "index" : link)))
     return [...this.pages.values()]
       .filter((page) => page !== source)
       .map(({ slug, title, url, tags, links }) => ({
@@ -175,8 +184,8 @@ export class Garden {
         title,
         url,
         score:
-          Number(linked.has(slug)) * 4 +
-          Number(links.includes(key)) * 2 +
+          Number(source.links.has(slug)) * 4 +
+          Number(links.has(key)) * 2 +
           tags.filter((tag) => source.tags.includes(tag)).length,
       }))
       .filter((page) => page.score > 0)

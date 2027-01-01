@@ -9,7 +9,7 @@ I’m still figuring out how to learn alongside AI agents. If my agent fixes a s
 
 ## Garden for agents
 
-The [read-only MCP service](mcp/README.md) lets agents search published notes, read a passage with its citation, follow related articles and list topics. It runs separately from Quartz. The guide covers local setup, the HTTPS endpoint after deployment, example agent instructions and release checks.
+The [read-only MCP service](mcp/README.md) lets agents search published notes, read a passage with its citation, follow related articles and list topics. It runs separately from Quartz. Remote clients sign in through Cloudflare Access Managed OAuth. The service verifies the owner on every request and stays locked without private configuration. See the guide for sign-in after release, loopback development and deployment checks.
 
 <details>
 <summary>Running and updating the Garden</summary>

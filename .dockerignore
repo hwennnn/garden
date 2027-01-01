@@ -38,10 +38,12 @@
 !mcp/Dockerfile
 !mcp/README.md
 !mcp/checks.mts
+!mcp/access.mts
 !mcp/download.mts
 !mcp/embed.mts
 !mcp/evaluate.mts
 !mcp/garden.mts
+!mcp/login.mts
 !mcp/main.mts
 !mcp/publication.mts
 !mcp/server.mts
