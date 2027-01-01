@@ -9,7 +9,16 @@ I’m still figuring out how to learn alongside AI agents. If my agent fixes a s
 
 ## Garden for agents
 
-The [read-only MCP service](mcp/README.md) lets agents search published notes, read a passage with its citation, follow related articles and list topics. It runs separately from Quartz. Remote clients sign in through Cloudflare Access Managed OAuth. The service verifies the owner on every request and stays locked without private configuration. See the guide for sign-in after release, loopback development and deployment checks.
+After release, connect an OAuth-capable Streamable HTTP client to `https://garden.hwendev.com/mcp` and sign in as the owner. For example, with a current [Claude Code](https://code.claude.com/docs/en/mcp) client, run these commands from the project where you want to use Garden.
+
+```sh
+claude mcp add --transport http garden https://garden.hwendev.com/mcp
+claude mcp login garden
+```
+
+Follow the browser prompt on the same machine. No Garden checkout or token copying is needed. Try “Use Garden to explain how to retry an order safely. Read the supporting passage and cite its title and URL.”
+
+The [read-only MCP service](mcp/README.md) sends usage instructions and four tool descriptions when a client connects. It reads published notes independently of the static site. See the guide for client requirements, Codex setup, loopback development and release checks.
 
 <details>
 <summary>Running and updating the Garden</summary>

@@ -4,7 +4,7 @@ import { cloudflareAccess } from "./access.mts"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { once } from "node:events"
-import { request } from "node:http"
+import { createServer, request } from "node:http"
 import { test } from "node:test"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
@@ -12,6 +12,7 @@ import { Garden, origin, terms } from "./garden.mts"
 import { Catalog, interval, publication } from "./publication.mts"
 import { endpoint, login } from "./login.mts"
 import { httpServer } from "./server.mts"
+import { smoke } from "./smoke.mts"
 
 const zText = z.array(z.object({ type: z.literal("text"), text: z.string() }))
 const fixture = {
@@ -374,6 +375,46 @@ for (const mode of ["local", "owner"])
       assert((await client.callTool({ name: "garden_search", arguments: args })).isError)
   })
 
+test("a fresh SDK client needs only the signed edge URL to discover and cite Garden", async (t) => {
+  const catalog = new Catalog(async (text, query) => (query ? Float32Array.of(0, 0) : embed(text)))
+  await catalog.refresh(async () => raw)
+  const { jwk, sign } = await signer("discovery")
+  const access = cloudflareAccess(settings, async () => Response.json({ keys: [jwk] }))
+  const backend = await listen(httpServer(catalog, access))
+  t.after(() => {
+    backend.server.close()
+    catalog.current()?.db.close()
+  })
+
+  // Simulate an owner who already signed in at Access. The client sees only the edge URL.
+  const assertion = await sign()
+  const edge = await listen(
+    createServer((req, res) => {
+      const upstream = request(
+        backend.url,
+        {
+          method: req.method,
+          path: req.url,
+          headers: { ...req.headers, host: new URL(origin).host, [assertionHeader]: assertion },
+        },
+        (reply) => {
+          res.writeHead(reply.statusCode!, reply.headers)
+          reply.pipe(res)
+        },
+      )
+      upstream.on("error", () => res.destroy())
+      req.pipe(upstream)
+    }),
+  )
+  t.after(() => {
+    edge.server.close()
+  })
+  assert.deepEqual(await smoke(edge.url), {
+    title: "Order retries",
+    url: origin + "/backend/orders",
+  })
+})
+
 test("rejects wrong authority, path, methods, batches and oversized requests", async (t) => {
   const catalog = new Catalog(embed)
   const { server, url } = await listen(httpServer(catalog, "local"))
@@ -480,14 +521,36 @@ test("bounds simultaneous requests and keeps internal errors out of tool replies
   }
 })
 
+const metadata = origin + "/.well-known/cloudflare-access-protected-resource/mcp"
+const issuer = settings.CF_ACCESS_ISSUER
+function discovery(url: URL, registration: boolean) {
+  if (url.href === endpoint)
+    return new Response(null, {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Bearer resource_metadata="' + metadata + '"' },
+    })
+  if (url.href === metadata)
+    return Response.json({ resource: endpoint, authorization_servers: [issuer] })
+  assert.equal(url.href, issuer + "/.well-known/oauth-authorization-server")
+  return Response.json({
+    issuer,
+    authorization_endpoint: issuer + "/authorize",
+    token_endpoint: issuer + "/token",
+    registration_endpoint: registration ? issuer + "/register" : undefined,
+    response_types_supported: ["code"],
+    code_challenge_methods_supported: ["S256"],
+    token_endpoint_auth_methods_supported: ["none"],
+  })
+}
+
 test("the interactive smoke uses SDK discovery, PKCE and a state-checked loopback callback", async () => {
-  const metadata = origin + "/.well-known/oauth-protected-resource/mcp"
   let exchanged = false
   const token = await login(
     async (local) => {
       const start = await fetch(local, { redirect: "manual" })
       assert.equal(start.status, 302)
       const url = new URL(start.headers.get("location")!)
+      assert.equal(url.origin, issuer)
       assert.equal(url.pathname, "/authorize")
       assert.equal(url.searchParams.get("code_challenge_method"), "S256")
       assert.equal(url.searchParams.get("resource"), endpoint)
@@ -500,25 +563,9 @@ test("the interactive smoke uses SDK discovery, PKCE and a state-checked loopbac
     },
     async (input, init) => {
       const url = new URL(input)
-      assert.equal(url.origin, origin)
       assert.equal(init?.redirect, "error")
-      if (url.href === endpoint)
-        return new Response(null, {
-          status: 401,
-          headers: { "WWW-Authenticate": 'Bearer resource_metadata="' + metadata + '"' },
-        })
-      if (url.href === metadata)
-        return Response.json({ resource: endpoint, authorization_servers: [origin] })
-      if (url.pathname === "/.well-known/oauth-authorization-server")
-        return Response.json({
-          issuer: origin,
-          authorization_endpoint: origin + "/authorize",
-          token_endpoint: origin + "/token",
-          registration_endpoint: origin + "/register",
-          response_types_supported: ["code"],
-          code_challenge_methods_supported: ["S256"],
-          token_endpoint_auth_methods_supported: ["none"],
-        })
+      if (init?.method !== "POST") return discovery(url, true)
+      assert.equal(url.origin, issuer)
       if (url.pathname === "/register")
         return Response.json({ ...JSON.parse(String(init?.body)), client_id: "synthetic" })
       assert.equal(url.pathname, "/token")
@@ -536,5 +583,18 @@ test("the interactive smoke uses SDK discovery, PKCE and a state-checked loopbac
       async () => new Response(null, { status: 200 }),
     ),
     /challenge/,
+  )
+})
+
+test("the smoke client stops before registration if discovery is incomplete", async () => {
+  await assert.rejects(
+    login(
+      () => assert.fail(),
+      async (input, init) => {
+        assert.notEqual(init?.method, "POST")
+        return discovery(new URL(input), false)
+      },
+    ),
+    /discovery metadata/,
   )
 })

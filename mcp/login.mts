@@ -33,11 +33,12 @@ export async function login(
   }
   const challenge = await fetchFn(endpoint, { headers: { Accept: "text/event-stream" } })
   await challenge.body?.cancel()
+  const discoveryParams = extractWWWAuthenticateParams(challenge)
   if (
     challenge.status !== 401 ||
-    !/^Bearer\b/i.test(challenge.headers.get("www-authenticate") ?? "")
+    discoveryParams.resourceMetadataUrl?.origin !== new URL(endpoint).origin
   )
-    throw Error("Expected an OAuth challenge")
+    throw Error("Expected an OAuth challenge with Garden resource metadata")
 
   let authorize: URL | undefined
   const state = randomUUID()
@@ -84,6 +85,13 @@ export async function login(
       },
       discoveryState: () => discovery,
       saveDiscoveryState(value) {
+        const issuer = value.authorizationServerMetadata
+        if (
+          value.resourceMetadata?.resource !== endpoint ||
+          !issuer?.registration_endpoint ||
+          issuer.issuer !== value.authorizationServerUrl
+        )
+          throw Error("Unexpected OAuth discovery metadata")
         discovery = value
       },
       tokens: () => tokens,
@@ -98,17 +106,8 @@ export async function login(
         if (!trusted(url)) throw Error("Unexpected authorization origin")
         authorize = url
       },
-      async validateResourceURL(requested, resource) {
-        if (
-          resource &&
-          resource !== endpoint &&
-          new URL(resource).href !== new URL(requested).origin + "/"
-        )
-          throw Error("Unexpected resource")
-        return new URL(resource ?? requested)
-      },
     }
-    const options = { serverUrl: endpoint, fetchFn, ...extractWWWAuthenticateParams(challenge) }
+    const options = { serverUrl: endpoint, fetchFn, ...discoveryParams }
     if ((await auth(provider, options)) !== "REDIRECT") throw Error("Expected browser login")
     await visit(start)
     const timeout = setTimeout(() => callback.reject(Error("Login timed out")), 180000)
