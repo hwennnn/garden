@@ -9,3 +9,6 @@ drafts/
 inbox/
 sources/
 .obsidian/
+/mcp/model/
+/mcp/*.sqlite*
+/mcp/*.onnx
