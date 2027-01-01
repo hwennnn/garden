@@ -143,12 +143,15 @@ flowchart LR
 **Read in order:**
 - [ ] [[ml-systems/index|ML Systems]]: hub overview and from-scratch systems projects
 - [ ] [[ml-systems/gpu-systems|GPU Systems]]: arithmetic intensity, roofline model, and VRAM limits
+- [ ] [[ml-systems/inference-flops|Counting Inference FLOPs]]: matrix multiplications in prefill and decode
+- [ ] [[ml-systems/prefill-and-decode|Prefill and Decode Performance]]: arithmetic intensity and changing workloads
 - [ ] [[ml-systems/kv-cache|KV Cache]]: memory sizing, PagedAttention, and GQA/MQA
 - [ ] [[ml-systems/inference-scheduling|Inference Scheduling]]: continuous batching and speculative decoding
 - [ ] [[ml-systems/prefix-reuse-and-chunked-prefill|Prefix Reuse and Chunked Prefill]]: RadixAttention and preventing prefill stalls
 - [ ] [[ml-systems/quantization|Quantization]]: FP8, INT8, INT4, AWQ/GPTQ, and outlier sensitivity
 - [ ] [[ml-systems/tensor-parallelism|Tensor Parallelism]]: sharding layers across multiple GPUs
 - [ ] [[ml-systems/mixture-of-experts|Mixture of Experts]]: sparse routing and communication bottlenecks
+- [ ] [[ml-systems/vllm|vLLM Architecture]]: processes, token-budget scheduling, and cache management
 - [ ] [[ml-systems/production-serving|Production Serving]]: TTFT, TBT, vLLM/SGLang/TensorRT-LLM, and load testing
 - [ ] [[ml-systems/inference-routing-and-latency|Inference Routing, Parallel Generation, and Latency]]: model routing/cascades, speculative decoding, disaggregated prefill/decode, and multi-turn TTFT compounding
 - [ ] [[distributed-systems/feature-and-model-serving|Feature and Model Serving]]: model serving behind a production API

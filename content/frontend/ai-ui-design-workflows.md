@@ -11,6 +11,16 @@ This matters because an unconstrained model falls back to the same default clich
 
 **Small concrete example:** Compare two prompts for a pricing page. Prompt A says "build a sleek SaaS pricing page" and produces a generic dark-blue gradient with inconsistent padding. Prompt B points the agent to a `DESIGN.md` with exact hex colors and a 4 px spacing scale, specifies [Lucide](https://lucide.dev) icons instead of emoji, and asks it to build only the pricing grid section first and verify a screenshot. Prompt B takes five minutes longer up front and saves an hour of cleanup.
 
+## Give the agent references, then a separate review
+
+Suppose you tell an agent that a search page with no results "feels off". It has to guess whether you mean the colors, the spacing, or the wording. A narrower request is to find how existing apps show an empty state after a search, and to explain which choice to borrow.
+
+[ThinkUI](https://github.com/Dionisselami/thinkui) exposes such references through MCP (Model Context Protocol), a standard way for an agent to call external tools. The agent asks about a specific design decision and gets back screens, the flow they belong to, and their licenses. Most of those screens are for study only, so the agent should borrow the idea rather than copy the screen. [Animatix](https://github.com/Dionisselami/animatix-skill) does something similar for motion: it returns ready-made animations and tells the agent to check them against the project's design tokens and for users who prefer reduced motion.
+
+A separate review skill then checks the result against concrete rules. [Impeccable](https://github.com/pbakaus/impeccable) runs a design critique independently of an automated detector and a browser inspection, so the detector's findings do not steer the design review. [Taste Skill](https://github.com/Leonxlnx/taste-skill) has the agent render the page and inspect it at both quarter size and full size. For motion, [Emil Kowalski's skills](https://github.com/emilkowalski/skills) replace "make it smoother" with measurable rules, such as keeping most interface animations under 300 milliseconds and animating `transform` and `opacity` instead of layout properties.
+
+These rules are opinions from their authors and do not always agree. Let the project's own brief win when they conflict, and load only the skills needed for the current task.
+
 ## The four-step UI workflow
 
 ```mermaid
@@ -67,3 +77,8 @@ Related: [[ai-infra/design-md|DESIGN.md]], [[react-local-state|React Local State
 - [ThreeUI open-source Three.js components for agents](https://x.com/MengTo/status/2090817187900780961)
 - [Section-by-section live site redesign with IntersectionObserver](https://x.com/0xMovez/status/2103177715125752176)
 - [Preventing uncoordinated useState in AI-generated React code](https://x.com/vikingmute/status/2115797935401369801)
+- [ThinkUI](https://github.com/Dionisselami/thinkui)
+- [Animatix skill](https://github.com/Dionisselami/animatix-skill)
+- [Taste Skill](https://github.com/Leonxlnx/taste-skill)
+- [Impeccable](https://github.com/pbakaus/impeccable)
+- [Emil Kowalski's design engineering skills](https://github.com/emilkowalski/skills)

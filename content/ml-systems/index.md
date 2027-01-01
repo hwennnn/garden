@@ -36,6 +36,9 @@ Learn the math before the runtime. The KV cache exists because attention is mask
 ## Serving on one GPU
 
 - [[KV Cache]]: stores earlier keys and values so each step can reuse them. It's often bigger than people expect and varies per request, which is why it gets paged.
+- [[inference-flops|Counting Inference FLOPs]]: the matrix multiplications of one layer, and how many operations prefill, cache generation, and decode take.
+- [[prefill-and-decode|Prefill and Decode Performance]]: compare operations per byte with the GPU's ridge point to see which resource limits a step.
+- [[vllm|vLLM Architecture]]: how one serving engine splits requests among processes and manages cache blocks.
 - [[GPU Systems]]: kernels, warps, device memory, and why attention spends so much time moving data between HBM and on-chip memory.
 - [[Inference Scheduling]]: deciding the batch at every step, paging the cache, and speculative decoding.
 - [[Production Serving]]: admit a request only when it fits, stream tokens as they finish, free memory when done.

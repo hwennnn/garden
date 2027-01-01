@@ -39,6 +39,30 @@ Now add one outlier, 60.0, to the same group:
 
 Large language models have a few feature dimensions with very large values like this. That is the main problem the methods below work around.
 
+### How many weights share a scale
+
+One scale for a whole matrix is cheap to store, but one outlier hurts every value. **Per-channel** quantization gives each channel of the matrix its own scale, and **group-wise** quantization gives one to each small block of weights. More scales reduce error and take extra memory. For 4-bit weights with one 16-bit scale per 128 weights, the scales add $16 / 128 = 0.125$ bits per weight, for 4.125 bits total.
+
+Integer formats spread their values evenly. Floating-point formats such as FP8 place values closer together near zero and farther apart at large magnitudes. FP8 has two encodings: E4M3 has more bits for precision, and E5M2 covers a wider range.
+
+## What gets quantized
+
+**Activations** are the intermediate vectors computed from each input. Unlike weights, they change with every request.
+
+| Scheme | What is stored small | Main benefit |
+|---|---|---|
+| W4A16 or W8A16 | Weights in 4 or 8 bits; activations stay 16-bit | Less weight traffic during decode |
+| W8A8 | Weights and activations in 8 bits | Less traffic, plus faster 8-bit math on supported hardware |
+| Quantized KV cache | Stored keys and values, for example in FP8 | More tokens or more requests fit in memory |
+
+Weight-only quantization helps most when decode is waiting on memory. The runtime still converts the weights back for the multiplication, and the math itself is not done in 4 bits. When prefill is limited by math, quantizing both weights and activations lets the GPU use faster low-precision arithmetic. You can choose the format of the [[kv-cache|KV cache]] independently. An FP8 cache halves the bytes of a 16-bit cache, ignoring scales.
+
+### When activation scales are chosen
+
+**Static** quantization runs sample inputs through the model beforehand and fixes the activation scales. **Dynamic** quantization measures each input's activations while running. Dynamic scales adapt to the current input but add work to every pass.
+
+**Quantization-aware training** goes further: it simulates rounding during additional training so the model learns to tolerate it. It usually keeps more accuracy than converting a finished model, but it costs training time.
+
 ## Methods
 
 | Method | What it does | Typical use |
@@ -67,3 +91,7 @@ They can be combined, for example a distilled model that is then quantized and s
 - [SmoothQuant](https://arxiv.org/abs/2211.10438)
 - [GPTQ](https://arxiv.org/abs/2210.17323)
 - [AWQ](https://arxiv.org/abs/2306.00978)
+- [FP8 Formats for Deep Learning](https://arxiv.org/abs/2209.05433)
+- [Introduction to Quantization on PyTorch](https://pytorch.org/blog/introduction-to-quantization-on-pytorch/)
+- [vLLM quantization](https://docs.vllm.ai/en/latest/features/quantization/)
+- [vLLM quantized KV cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/)
