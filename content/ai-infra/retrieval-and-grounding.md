@@ -12,6 +12,8 @@ A citation is not proof. A nicely formatted `[3]` only shows the model printed a
 
 It is tempting to skip retrieval and paste every row into the prompt. Then nothing ranks the evidence, and filters like "only this customer's data" or "only this year" are easy to forget.
 
+[[web-crawling-and-search/garden-mcp-search|Garden MCP Search with FTS5 and In-Memory Embeddings]] follows a bug report from the first search to the passage an agent can cite.
+
 ## Building a grounded answer
 
 ```mermaid

@@ -47,6 +47,7 @@ Once documents are clean, you have to find the best matches fast across millions
 - [[keyword-search-and-bm25|Keyword Search and BM25]]: inverted indexes, BM25 scoring, posting-list compression, Block-Max WAND, and sharding.
 - [[billion-scale-vector-search|Billion-Scale Vector Search]]: memory math for 1B vectors, HNSW, IVF-PQ, quantization, DiskANN, and filtered search.
 - [[hybrid-search-and-reranking|Hybrid Search and Reranking]]: combining keyword and vector lists with Reciprocal Rank Fusion, cross-encoder rerankers, and retrieval evaluation.
+- [[garden-mcp-search|Garden MCP Search with FTS5 and In-Memory Embeddings]] shows why two searches disagree about which note answers a bug report.
 
 ## Key trade-offs
 
