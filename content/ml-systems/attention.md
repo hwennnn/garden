@@ -58,6 +58,8 @@ The query is [1, 0].
 
 The query matched token 1 better, so the output leans toward token 1's value.
 
+You can do several tokens at once by stacking their queries into rows of a matrix. Suppose three prompt tokens need attention, and each vector has 2 numbers. Then $Q$, $K$ and $V$ are each $3 \times 2$. The product $QK^\top$ is $3 \times 3$: row 2, column 1 is the score of token 2's query against token 1's key. After masking and softmax, multiplying by $V$ gives a $3 \times 2$ output, one new vector per token. In a later decode step, a single new query makes this $1 \times 4$ if four tokens are stored. See [[inference-flops|Counting Inference FLOPs]] for the operation counts.
+
 ## Masks: who may look at whom
 
 A decoder writes text left to right, so a token must not see tokens after it. Before the softmax, those scores are set to $-\infty$. After softmax, their weights become exactly 0.

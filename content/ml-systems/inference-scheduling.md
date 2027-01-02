@@ -16,7 +16,7 @@ Older serving systems picked a batch of requests and ran it to the end. The batc
 
 ## Iteration-level scheduling
 
-Orca's fix is to schedule one step at a time. The scheduler runs the model for a single iteration on the current set of requests. When the step returns, finished requests leave and waiting requests can join before the next step.
+Orca's fix is to schedule one step at a time. The scheduler runs the model for a single iteration on the current set of requests. When the step returns, finished requests leave and waiting requests can join before the next step. This is also called **continuous batching**.
 
 ```mermaid
 flowchart LR
@@ -39,6 +39,14 @@ Request A needs 2 tokens, request B needs 6. Request C arrives during step 2 and
 | C returns after | step 9 | step 5 |
 
 Nothing got faster per step. Requests simply stopped waiting on unrelated work.
+
+### How one mixed step runs
+
+Requests in the same step can have very different histories. Orca handles this with **selective batching**. It stacks the current tokens from all requests into one long list and runs the weight multiplications on all of them together. For attention, it splits them apart, because each request must read only its own cache.
+
+For example, request A decodes one token after a 100-token history, request B decodes one token after 20 tokens, and request C prefills 3 tokens. The linear layers see $1 + 1 + 3 = 5$ token rows. In attention, A's query reads A's 101 cached positions, B's reads B's 21, and C's three queries read only C's tokens. The attention outputs are stacked again for the next layer. This avoids padding every request to the length of the longest one.
+
+The same mixing can hurt latency when a prefill is very long. A token budget limits how many tokens enter one step; see [[prefix-reuse-and-chunked-prefill|Prefix Reuse and Chunked Prefill]] and [[vllm|vLLM Architecture]].
 
 ## Room in the cache is the real limit
 
@@ -70,6 +78,7 @@ The cost is the extra work of the small model plus wasted guesses. The win is fe
 
 ## Sources
 - [Orca, OSDI 2022](https://www.usenix.org/conference/osdi22/presentation/yu)
+- [Orca full paper](https://www.usenix.org/system/files/osdi22-yu.pdf)
 - [PagedAttention](https://arxiv.org/abs/2309.06180)
 - [FlashAttention](https://arxiv.org/abs/2205.14135)
 - [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192)

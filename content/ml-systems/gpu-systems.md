@@ -50,6 +50,8 @@ Ask how many math operations a kernel does per byte it loads.
 
 Take one decode step with 16-bit weights. Each weight is 2 bytes and is used for one multiply and one add, so 2 operations. That is 1 operation per byte loaded. If 32 requests decode together, the same weight load feeds 32 tokens, so it becomes 32 operations per byte. With a small number of tokens per step, the GPU mostly waits on memory, and adding more math units would not help.
 
+[[prefill-and-decode|Prefill and Decode Performance]] works through these ratios for a 7B model on an H100.
+
 Attention has the same problem at long lengths. Standard attention writes the full score matrix to the large, slower high-bandwidth memory (HBM) and reads it back. FlashAttention splits the work into tiles that stay in on-chip SRAM, so the full score matrix never goes to HBM. The answer is exact, and it needs fewer HBM accesses. See [[Attention]] for the math it computes.
 
 What still has to live in HBM: the model weights and the growing [[KV Cache]].
